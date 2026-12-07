@@ -1,0 +1,14 @@
+{
+  "name": "lookabout",
+  "private": true,
+  "description": "Free printable illustrated city maps. Static site for GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "pdfs": "node tools/make-pdfs.mjs",
+    "test": "node tests/data.test.mjs && node tests/site.test.mjs",
+    "serve": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}

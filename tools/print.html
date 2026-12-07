@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lookabout print sheet</title>
+<!-- Used by tools/make-pdfs.mjs to lay out the printable PDFs. Open print.html?c=jaipur&size=a3 to preview. -->
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Caveat:wght@600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style id="pagestyle"></style>
+<style>
+html,body{margin:0;padding:0;background:#fff}
+.page{position:relative;overflow:hidden;break-after:page;page-break-after:always;box-sizing:border-box}
+.page:last-child{break-after:auto;page-break-after:auto}
+.page svg{display:block}
+.inner{position:absolute;overflow:hidden}
+.cap{position:absolute;font:600 9pt Nunito,sans-serif;color:#555}
+</style>
+</head>
+<body>
+<script src="../assets/js/cities.js"></script>
+<script src="../assets/js/maps.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), id = q.get("c"), size = q.get("size") || "a3";
+  const c = window.LOOKABOUT.cities.find(x => x.id === id);
+  if (!c) { document.body.textContent = "Unknown city"; window.PRINT_READY = "error"; return; }
+  const M = window.LookaboutMaps, sides = [M.front(c), c.back ? M.back(c) : ""].filter(Boolean);
+  const MARGIN = 7; // mm kept clear for printers that can't print to the edge
+  let html = "";
+  if (size === "a3") {
+    document.getElementById("pagestyle").textContent = "@page{size:420mm 297mm;margin:0}.page{width:420mm;height:297mm}";
+    const W = 420 - 2 * MARGIN, H = W / 1.414; // fits inside 283mm height
+    sides.forEach(svg => html += `<div class="page"><div class="inner" style="left:${MARGIN}mm;top:${(297 - H) / 2}mm;width:${W}mm;height:${H}mm">${svg.replace("<svg ", `<svg width="${W}mm" height="${H}mm" `)}</div></div>`);
+  } else {
+    // A4 portrait halves. Each half overlaps the other by OVER mm so they can be taped together.
+    document.getElementById("pagestyle").textContent = "@page{size:210mm 297mm;margin:0}.page{width:210mm;height:297mm}";
+    const OVER = 8, PW = 210 - 2 * MARGIN; // printable width of one A4 page
+    const W = 2 * (PW - OVER / 2) , H = W / 1.414; // full map width across both pages
+    sides.forEach((svg, si) => {
+      ["left", "right"].forEach(half => {
+        const shift = half === "left" ? 0 : -(W / 2 - OVER / 2);
+        html += `<div class="page"><div class="inner" style="left:${MARGIN}mm;top:${(297 - H) / 2}mm;width:${PW}mm;height:${H}mm"><div style="position:absolute;left:${shift}mm;top:0">${svg.replace("<svg ", `<svg width="${W}mm" height="${H}mm" `)}</div></div>`
+          + `<div class="cap" style="left:${MARGIN}mm;top:${(297 - H) / 2 - 8}mm">Lookabout · ${M.esc(c.name)} · ${si ? "back" : "front"}, ${half} half. ${half === "left" ? "Overlap the right edge with the right half and tape." : "Tuck this edge under the left half and tape."}</div></div>`;
+      });
+    });
+  }
+  document.body.insertAdjacentHTML("beforeend", html);
+  document.fonts.ready.then(() => { window.PRINT_READY = "ok"; });
+})();
+</script>
+</body>
+</html>
