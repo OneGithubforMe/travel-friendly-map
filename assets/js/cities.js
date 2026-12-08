@@ -1324,7 +1324,809 @@ window.LOOKABOUT = {
       ],
       "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
     },
-    { id: "hampi", name: "Hampi", country: "India", region: "Karnataka", status: "soon", tagline: "Boulders, temples and bicycle trails" },
+    {
+      "id": "jodhpur",
+      "name": "Jodhpur",
+      "country": "India",
+      "region": "Rajasthan",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "The Blue City under a giant fort",
+      "aliases": [
+        "blue city",
+        "mehrangarh",
+        "sun city"
+      ],
+      "why": "Blue houses tumbling down the hill under Mehrangarh, one of India's great forts, with a busy bazaar at the Clock Tower.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "Fort to Umaid Bhawan: every street, the fort, stepwell, station, hostels, and arrows to Mandore and the airport",
+        "back": "Old city close-up: 6 places to eat, the Clock Tower and stepwell, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 5,
+      "priceKey": "₹ under 150 · ₹₹ 150–600 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Shri Mishrilal Hotel",
+          "note": "Makhaniya lassi by the Clock Tower",
+          "price": "₹",
+          "when": "d",
+          "veg": true
+        },
+        {
+          "n": 2,
+          "name": "Janta Sweet Home",
+          "note": "Mirchi vada and pyaaz kachori",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 3,
+          "name": "Stepwell Café",
+          "note": "Coffee beside the stepwell",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 4,
+          "name": "Jhankar Choti Haveli",
+          "note": "Courtyard restaurant in an old haveli",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 5,
+          "name": "Indique",
+          "note": "Rooftop dinner facing the fort",
+          "price": "₹₹",
+          "when": "n"
+        },
+        {
+          "n": 6,
+          "name": "Cafe Mehran",
+          "note": "Small cafe on the way up to the fort",
+          "price": "₹",
+          "when": "d"
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Clock Tower ↔ fort",
+          "Walk up through the lanes",
+          "20 min"
+        ],
+        [
+          "Railway station",
+          "Auto or walk",
+          "10 min"
+        ],
+        [
+          "Umaid Bhawan",
+          "Auto",
+          "15 min"
+        ],
+        [
+          "Mandore",
+          "Bus or auto",
+          "20 min"
+        ],
+        [
+          "Airport",
+          "Taxi",
+          "20 min"
+        ],
+        [
+          "Jaisalmer",
+          "Train or bus",
+          "5–6 hr"
+        ]
+      ],
+      "tips": [
+        "Go to Mehrangarh early; the audio guide is worth it.",
+        "Walk down from the fort through the blue lanes to the Clock Tower.",
+        "Try makhaniya lassi and mirchi vada near the Clock Tower.",
+        "Shopkeepers may push spice \"family recipes\": taste and compare first.",
+        "Sunset from a rooftop facing the fort."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "jaisalmer",
+      "name": "Jaisalmer",
+      "country": "India",
+      "region": "Rajasthan",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "A golden fort in the desert",
+      "aliases": [
+        "golden city",
+        "sonar qila",
+        "thar desert",
+        "sam dunes"
+      ],
+      "why": "A golden sandstone fort that people still live in, carved havelis, a quiet lake and camel trips into the Thar desert.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "The whole town: every street, the fort, havelis, Gadisar Lake, hostels, and arrows to Bada Bagh, Kuldhara and the dunes",
+        "back": "Fort & old town close-up: 8 places to eat, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 4,
+      "priceKey": "₹ under 150 · ₹₹ 150–600 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Jaisal Italy",
+          "note": "Italian on the fort wall, by the gate",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 2,
+          "name": "The Trio",
+          "note": "Rajasthani dishes, rooftop with music",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 3,
+          "name": "Desert Boys Dhani",
+          "note": "Garden restaurant, thali and folk dance",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 4,
+          "name": "The Natraj",
+          "note": "Rooftop facing the carved havelis",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 5,
+          "name": "Chandan Shree",
+          "note": "Cheap, filling thalis",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 6,
+          "name": "Kuku Coffee Shop",
+          "note": "Tiny cafe inside the fort",
+          "price": "₹",
+          "when": "d"
+        },
+        {
+          "n": 7,
+          "name": "Saffron",
+          "note": "Rooftop dinner with a fort view",
+          "price": "₹₹",
+          "when": "n"
+        },
+        {
+          "n": 8,
+          "name": "Bhatia Sweets",
+          "note": "Ghotua laddoo and local sweets",
+          "price": "₹",
+          "when": "d",
+          "veg": true
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Fort ↔ Gadisar",
+          "Walk",
+          "15 min"
+        ],
+        [
+          "Railway station",
+          "Auto",
+          "10 min"
+        ],
+        [
+          "Bada Bagh",
+          "Auto or taxi",
+          "15 min"
+        ],
+        [
+          "Sam dunes",
+          "Jeep or safari pickup",
+          "1 hr"
+        ],
+        [
+          "Jodhpur",
+          "Train or bus",
+          "5–6 hr"
+        ],
+        [
+          "Airport",
+          "Taxi (few flights)",
+          "20 min"
+        ]
+      ],
+      "tips": [
+        "Sunrise at Gadisar Lake, sunset from Vyas Chhatri or a fort rooftop.",
+        "The fort is lived in: keep voices low and give way in the lanes.",
+        "Desert nights are cold from November to February; bring a layer.",
+        "Hotel touts meet the trains; book your first night ahead.",
+        "Carry water and a scarf for sun and sand on safari."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "hampi",
+      "name": "Hampi",
+      "country": "India",
+      "region": "Karnataka",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "Boulders, temples and bicycle trails",
+      "aliases": [
+        "vijayanagara",
+        "virupaksha",
+        "hospet"
+      ],
+      "why": "Ruins of a lost empire scattered among giant boulders and banana fields, best seen by bicycle.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "The ruins: Virupaksha to Vittala and the Royal Centre, temples, hills, and arrows to Hospet, Kamalapura and Anegundi",
+        "back": "Hampi Bazaar close-up: 5 places to eat, Hemakuta Hill, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 4,
+      "priceKey": "₹ under 150 · ₹₹ 150–600 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Mango Tree",
+          "note": "Long-loved thali and banana pancakes",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 2,
+          "name": "Gopi Roof Restaurant",
+          "note": "Rooftop over the village",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 3,
+          "name": "Old Chill Out Ganesh",
+          "note": "Relaxed traveller cafe",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 4,
+          "name": "Chillout Bamboo",
+          "note": "Floor cushions, Indian and Israeli dishes",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 5,
+          "name": "Funky Monkey",
+          "note": "Cafe in the guesthouse lanes",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Vittala Temple",
+          "Walk the river path",
+          "40 min"
+        ],
+        [
+          "Royal Centre",
+          "Bicycle or auto",
+          "15 min"
+        ],
+        [
+          "Hospet",
+          "Bus from the bus stand",
+          "30 min"
+        ],
+        [
+          "Kamalapura",
+          "Bus or auto",
+          "15 min"
+        ],
+        [
+          "Bengaluru",
+          "Overnight bus or train from Hospet",
+          "8 hr"
+        ],
+        [
+          "Goa",
+          "Overnight bus from Hospet",
+          "9 hr"
+        ]
+      ],
+      "tips": [
+        "Start at sunrise: by noon the rocks are hot.",
+        "One ticket covers Vittala, the Lotus Mahal and the stables; keep it.",
+        "Carry water; there are few shops among the ruins.",
+        "Sunset from Hemakuta Hill is free and close to the village.",
+        "Monkeys snatch food near Virupaksha; keep bags closed."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "varkala",
+      "name": "Varkala",
+      "country": "India",
+      "region": "Kerala",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "Red cliffs over the Arabian Sea",
+      "aliases": [
+        "north cliff",
+        "papanasam",
+        "kerala beach"
+      ],
+      "why": "Red laterite cliffs above the Arabian Sea, a cliff path of cafes, yoga and sunsets, and a holy beach below.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "Cliffs and town: every street, beaches, the temple, station, hostels, and arrows to Kappil, Jatayu and the airport",
+        "back": "North Cliff close-up: 8 places to eat, the beach and temple, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 5,
+      "priceKey": "₹ under 300 · ₹₹ 300–1000 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Abba",
+          "note": "Sea-view restaurant on the cliff",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 2,
+          "name": "God's Own Country Kitchen",
+          "note": "Kerala dishes and seafood",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 3,
+          "name": "InDa Cafe",
+          "note": "Coffee and breakfast with a view",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 4,
+          "name": "Cafe del Mar",
+          "note": "Cliff-top cafe, busy at sunset",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 5,
+          "name": "Holy Rabbit Cafe",
+          "note": "Small cafe on the cliff path",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 6,
+          "name": "Darjeeling Cafe",
+          "note": "Cushions, music and sunsets",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 7,
+          "name": "Trattorias",
+          "note": "Italian on the northern cliff",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 8,
+          "name": "Benny's Cafe",
+          "note": "Kerala spices, books and coffee",
+          "price": "₹",
+          "when": "d"
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Cliff ↔ station",
+          "Auto",
+          "15 min"
+        ],
+        [
+          "Black Beach",
+          "Walk the cliff path north",
+          "20 min"
+        ],
+        [
+          "Kappil Beach",
+          "Auto or scooter",
+          "20 min"
+        ],
+        [
+          "Trivandrum",
+          "Train",
+          "1 hr"
+        ],
+        [
+          "Trivandrum airport",
+          "Taxi",
+          "1.5 hr"
+        ],
+        [
+          "Kochi",
+          "Train",
+          "3–4 hr"
+        ]
+      ],
+      "tips": [
+        "Swim only between the lifeguard flags; the currents are strong.",
+        "Carry a torch on the cliff path at night.",
+        "Season is roughly November to March; many cafes close in the monsoon.",
+        "Papanasam Beach is holy: cover up near the temple end.",
+        "Fresh fish is chosen and priced by weight: ask before they cook it."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "fortkochi",
+      "name": "Fort Kochi",
+      "country": "India",
+      "region": "Kerala",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "Fishing nets, churches and Jew Town",
+      "aliases": [
+        "kochi",
+        "cochin",
+        "mattancherry",
+        "jew town"
+      ],
+      "why": "Chinese fishing nets, old churches and spice warehouses in a calm, flat old port, made for walking and cycling.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "Fort Kochi to Jew Town: every street, churches, the palace and synagogue, ferries, hostels, and arrows to Ernakulam and the airport",
+        "back": "Fort Kochi close-up: 7 places to eat, the nets and churches, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 5,
+      "priceKey": "₹ under 300 · ₹₹ 300–1000 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Kashi Art Cafe",
+          "note": "Gallery cafe, breakfast and cake",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 2,
+          "name": "Loafers Corner",
+          "note": "Corner cafe opposite the church",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 3,
+          "name": "Qissa Café",
+          "note": "Calm cafe near the jetty",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 4,
+          "name": "Tea Pot",
+          "note": "Teas and cakes among old teapots",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 5,
+          "name": "Dal Roti",
+          "note": "North Indian kathi rolls and thalis",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 6,
+          "name": "Fusion Bay",
+          "note": "Kerala seafood and Syrian Christian dishes",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": false
+        },
+        {
+          "n": 7,
+          "name": "Oceanos",
+          "note": "Kerala meals and fish curry",
+          "price": "₹₹",
+          "when": "dn"
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Fort Kochi ↔ Jew Town",
+          "Walk, cycle or auto",
+          "30 min"
+        ],
+        [
+          "Ernakulam",
+          "Water Metro or ferry",
+          "20 min"
+        ],
+        [
+          "Ernakulam Junction stn",
+          "Bus or taxi",
+          "45 min"
+        ],
+        [
+          "Kochi airport",
+          "Taxi",
+          "1.5 hr"
+        ],
+        [
+          "Alleppey",
+          "Bus or train",
+          "1.5 hr"
+        ],
+        [
+          "Munnar",
+          "Bus",
+          "5 hr"
+        ]
+      ],
+      "tips": [
+        "Watch the fishing nets being worked at sunset.",
+        "Book a Kathakali show; come early to watch the make-up.",
+        "The palace and the synagogue close on some days; check first.",
+        "Buy fish at the nets and have a nearby stall cook it.",
+        "Afternoon heat is strong; explore early and late."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "pondicherry",
+      "name": "Pondicherry",
+      "country": "India",
+      "region": "Puducherry",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "French streets by the Bay of Bengal",
+      "aliases": [
+        "puducherry",
+        "pondy",
+        "white town",
+        "auroville"
+      ],
+      "why": "A French quarter of yellow walls and bougainvillea, a seafront promenade, and Auroville a scooter ride away.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "White Town to the bus stand: every street, churches, temples, station, hostels, and arrows to Auroville and the beaches",
+        "back": "White Town close-up: 8 places to eat, the promenade, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 4,
+      "priceKey": "₹ under 200 · ₹₹ 200–800 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Baker Street",
+          "note": "French bakery: croissants and quiche",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 2,
+          "name": "Surguru Spot",
+          "note": "South Indian meals and dosa",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 3,
+          "name": "Coromandel Cafe",
+          "note": "Garden cafe in a colonial villa",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 4,
+          "name": "Cafe Xtasi",
+          "note": "Wood-fired pizza",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 5,
+          "name": "Rendezvous",
+          "note": "French and seafood, rooftop",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 6,
+          "name": "Indian Coffee House",
+          "note": "Old-school filter coffee and snacks",
+          "price": "₹",
+          "when": "dn"
+        },
+        {
+          "n": 7,
+          "name": "Le Cafe",
+          "note": "Seafront cafe on the promenade",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 8,
+          "name": "ZUKA",
+          "note": "Chocolates and desserts",
+          "price": "₹₹",
+          "when": "dn"
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Tamil Quarter",
+          "Walk or cycle",
+          "10 min"
+        ],
+        [
+          "Auroville",
+          "Scooter or taxi",
+          "30 min"
+        ],
+        [
+          "Paradise Beach",
+          "Auto, then boat",
+          "45 min"
+        ],
+        [
+          "Serenity Beach",
+          "Auto or scooter",
+          "15 min"
+        ],
+        [
+          "Chennai",
+          "Bus from the new bus stand",
+          "3–4 hr"
+        ],
+        [
+          "Chennai airport",
+          "Taxi",
+          "3 hr"
+        ]
+      ],
+      "tips": [
+        "Walk the promenade at sunrise or after dark, when cars are kept off.",
+        "Rock Beach is for walking, not swimming; swim at Serenity or Paradise.",
+        "Book Auroville's Matrimandir viewing at the visitor centre first.",
+        "Keep quiet in the Aurobindo Ashram; check its opening hours.",
+        "Rent a bicycle: the White Town grid is flat and shady."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "amritsar",
+      "name": "Amritsar",
+      "country": "India",
+      "region": "Punjab",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "The Golden Temple and the old city",
+      "aliases": [
+        "golden temple",
+        "harmandir sahib",
+        "wagah"
+      ],
+      "why": "The Golden Temple, open day and night with a free kitchen for all, and the old city's dhabas, kulchas and lassi.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "The old city and around: every street, the temple, fort, station, hostels, and arrows to the Wagah border and the airport",
+        "back": "Golden Temple close-up: 5 places to eat, Jallianwala Bagh, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 4,
+      "priceKey": "₹ under 150 · ₹₹ 150–500 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Kesar Da Dhaba",
+          "note": "Dal, paratha and phirni since 1916",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 2,
+          "name": "Bharawan Da Dhaba",
+          "note": "Amritsari kulcha and thali by Town Hall",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 3,
+          "name": "Brothers Dhaba",
+          "note": "Paneer, dal and lassi",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 4,
+          "name": "Gurdas Ram Jalebi",
+          "note": "Hot jalebi from a famous stall",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 5,
+          "name": "Sanjha Chulha",
+          "note": "Amritsari kulcha straight from the tandoor",
+          "price": "₹",
+          "when": "d",
+          "veg": true
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Station ↔ temple",
+          "Free temple bus or e-rickshaw",
+          "15 min"
+        ],
+        [
+          "Wagah border",
+          "Shared taxi or bus",
+          "45 min"
+        ],
+        [
+          "Airport",
+          "Free shuttle from the temple",
+          "30 min"
+        ],
+        [
+          "Delhi",
+          "Train (Shatabdi)",
+          "6 hr"
+        ],
+        [
+          "McLeod Ganj",
+          "Bus or taxi",
+          "5–6 hr"
+        ],
+        [
+          "Jallianwala Bagh",
+          "Walk from the temple",
+          "5 min"
+        ]
+      ],
+      "tips": [
+        "Cover your head (scarves are free) and leave shoes at the free shoe stand.",
+        "Visit at night and at dawn: lit up, calm, with live hymns.",
+        "Eat at the free langar and offer to help wash up.",
+        "No smoking, alcohol or tobacco anywhere near the temple.",
+        "The Wagah ceremony fills up: arrive two hours early."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
     { id: "panjim", name: "Panjim", country: "India", region: "Goa", status: "soon", tagline: "Old Latin quarter and river walks", aliases: ["goa", "panaji", "fontainhas"] },
     { id: "kathmandu", name: "Kathmandu", country: "Nepal", region: "Bagmati", status: "soon", tagline: "Thamel, temples and Durbar Square", aliases: ["thamel"] },
     { id: "bangkok", name: "Bangkok", country: "Thailand", region: "Old Town", status: "soon", tagline: "Temples, river boats and night food", aliases: ["khao san", "krung thep"] },

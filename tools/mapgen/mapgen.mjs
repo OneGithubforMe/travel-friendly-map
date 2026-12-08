@@ -176,7 +176,7 @@ function layers(D, P, opts = {}) {
   const names = {};
   for (const s of D.streets) {
     let g = s.s === 'rail' ? RAILC[s.c] : ROAD[s.c];
-    if (s.s === 'water') continue;
+    if (s.s === 'water' || s.g.t !== 'ln') continue;
     if (!g) continue;
     if (g === 'metro' && !(s.n && /line|metro/i.test(s.n))) continue;
     if (g === 'path' && !opts.paths) continue;
@@ -712,6 +712,9 @@ function drawBack(city, D, P, FP, R, log) {
   const shopY = y;
   const shopRows = shops.map((s, i) => { const xx = 24 + (i % 2) * 214, yy = y + 30 + Math.floor(i / 2) * 28; return `<rect x="${xx}" y="${yy - 13}" width="18" height="18" rx="3" fill="${C.shop}"/>${T(xx + 9, yy + 1, s.l, { size: 11, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}${T(xx + 24, yy - 2, s.name, { size: 11, weight: 700, halo: false })}${T(xx + 24, yy + 9, s.note, { size: 8.8, italic: true, fill: '#5e4d40', halo: false })}`; }).join('');
   if (shops.length) y = shopY + 30 + Math.ceil(shops.length / 2) * 28 + 4;
+  for (const t of city.tips.slice(0, 5)) if (tw(t, 10.4) > 440) log.push(`  !! tip too long for the panel: "${t}"`);
+  for (const t of (city.good || []).slice(0, 3)) if (tw(t, 9.4) > 420) log.push(`  !! good-to-know line too long: "${t}"`);
+  for (const f of R.food) { if (tw(f.note, 9.2) > 300) log.push(`  !! food note too long: "${f.note}"`); if (tw(f.name, 11.5, { weight: 700 }) > 300) log.push(`  !! food name too long: "${f.name}"`); }
   const tips = city.tips.slice(0, 5); const phY = y;
   const tipRows = tips.map((t, i) => { const yy = y + 30 + i * 18; return `<circle cx="28" cy="${yy - 4}" r="2.4" fill="${C.red}"/>${T(38, yy, t, { size: 10.4, halo: false })}`; }).join('');
   y = phY + 30 + tips.length * 18 + 2;
