@@ -778,8 +778,552 @@ window.LOOKABOUT = {
       ],
       "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
     },
-    { id: "rishikesh", name: "Rishikesh", country: "India", region: "Uttarakhand", status: "soon", tagline: "River, bridges and slow mornings" },
-    { id: "pushkar", name: "Pushkar", country: "India", region: "Rajasthan", status: "soon", tagline: "A holy lake ringed by ghats and cafes" },
+    {
+      "id": "rishikesh",
+      "name": "Rishikesh",
+      "country": "India",
+      "region": "Uttarakhand",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "River, bridges and slow mornings",
+      "aliases": [
+        "tapovan",
+        "laxman jhula",
+        "lakshman jhula",
+        "ram jhula",
+        "yoga"
+      ],
+      "why": "Two footbridges over a cold green Ganga, with ashrams, yoga schools, riverside cafes and rafting just upstream.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "From Triveni Ghat to Tapovan: every street, both bridges, ashrams, hostels, and arrows to Shivpuri rafting and the airport",
+        "back": "The two bridges close-up: 9 places to eat, a bookshop, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 5,
+      "priceKey": "₹ under 150 · ₹₹ 150–600 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Chotiwala",
+          "note": "Thalis by the river, a Rishikesh landmark",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 2,
+          "name": "Madras Cafe",
+          "note": "Dosa and South Indian thali",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 3,
+          "name": "Bistro Nirvana",
+          "note": "Garden cafe on the way to Tapovan",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 4,
+          "name": "Ira's Kitchen",
+          "note": "Small kitchen and tea room",
+          "price": "₹₹",
+          "when": "d",
+          "veg": true
+        },
+        {
+          "n": 5,
+          "name": "Freedom Cafe",
+          "note": "River view by Lakshman Jhula",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 6,
+          "name": "Little Buddha Cafe",
+          "note": "Wooden cafe looking over the river",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 7,
+          "name": "Pumpernickel Bakery",
+          "note": "Breakfast and cakes near the bridge",
+          "price": "₹₹",
+          "when": "d",
+          "veg": true
+        },
+        {
+          "n": 8,
+          "name": "Pyramid Cafe",
+          "note": "Cushions, garden and slow lunches",
+          "price": "₹₹",
+          "when": "d",
+          "veg": true
+        },
+        {
+          "n": 9,
+          "name": "Ganga Beach Cafe",
+          "note": "Near the river below the bridge",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        }
+      ],
+      "shop": [
+        {
+          "l": "A",
+          "name": "Gita Press Book Store",
+          "note": "Cheap books on yoga and the Gita"
+        }
+      ],
+      "getting": [
+        [
+          "Ram Jhula ↔ Lakshman Jhula",
+          "Walk along the east bank",
+          "30 min"
+        ],
+        [
+          "Town and ISBT",
+          "Shared auto (vikram)",
+          "20 min"
+        ],
+        [
+          "Haridwar",
+          "Bus from ISBT",
+          "1 hr"
+        ],
+        [
+          "Dehradun airport",
+          "Taxi",
+          "45 min"
+        ],
+        [
+          "Rafting at Shivpuri",
+          "Jeep with the rafting company",
+          "30 min"
+        ],
+        [
+          "Delhi",
+          "Bus or train via Haridwar",
+          "6 hr"
+        ]
+      ],
+      "tips": [
+        "Holy town: no meat, eggs or alcohol in the old centre.",
+        "Evening aarti at Parmarth Niketan and Triveni Ghat, around sunset.",
+        "The river is cold and fast: swim only where locals do, never alone.",
+        "Monkeys grab food and bags on the bridges; keep snacks hidden.",
+        "Rafting season is roughly September to June; book with a licensed company."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "mcleodganj",
+      "name": "McLeod Ganj",
+      "country": "India",
+      "region": "Himachal Pradesh",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "Monasteries, momos and mountain trails",
+      "aliases": [
+        "mcleodganj",
+        "mcleod",
+        "dharamshala",
+        "dharamsala",
+        "dharamkot",
+        "bhagsu",
+        "triund"
+      ],
+      "why": "Home of the Dalai Lama: monasteries, Tibetan kitchens and mountain trails, with Bhagsu and Dharamkot a short walk away.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "McLeod Ganj, Bhagsu and Dharamkot: every road, temples, hostels, and arrows to Triund, lower Dharamshala and the airport",
+        "back": "Town close-up: 12 places to eat, the Dalai Lama temple, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 6,
+      "priceKey": "₹ under 200 · ₹₹ 200–700 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Nick's Italian Kitchen",
+          "note": "Pasta, lasagne and cakes, long-time favourite",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 2,
+          "name": "Tibet Kitchen",
+          "note": "Thukpa, momos and Tibetan dishes",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 3,
+          "name": "Black Magic",
+          "note": "Burgers and pizza on Jogiwara Road",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 4,
+          "name": "Woeser Bakery",
+          "note": "Bread, cakes and coffee",
+          "price": "₹",
+          "when": "d"
+        },
+        {
+          "n": 5,
+          "name": "Jimmy's Italian Kitchen",
+          "note": "Pizza and pasta, upstairs",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 6,
+          "name": "Common Ground Cafe",
+          "note": "Asian dishes and tea",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 7,
+          "name": "Moonpeak Espresso",
+          "note": "Good coffee and cake",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 8,
+          "name": "Carpe Diem",
+          "note": "Rooftop with valley views",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 9,
+          "name": "Tibetan Tea House",
+          "note": "Butter tea and quiet corners",
+          "price": "₹",
+          "when": "d"
+        },
+        {
+          "n": 10,
+          "name": "Lung Ta",
+          "note": "Japanese set meals, vegetarian",
+          "price": "₹₹",
+          "when": "d",
+          "veg": true
+        },
+        {
+          "n": 11,
+          "name": "Jimmy's Asian Kitchen",
+          "note": "Noodles and Asian plates",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 12,
+          "name": "Illiterati Books & Coffee",
+          "note": "Books, coffee and a valley view",
+          "price": "₹₹",
+          "when": "d"
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Bhagsu",
+          "Walk the Bhagsu Road",
+          "25 min"
+        ],
+        [
+          "Dharamkot",
+          "Walk uphill or taxi",
+          "30 min"
+        ],
+        [
+          "Lower Dharamshala",
+          "Bus, taxi or ropeway",
+          "20 min"
+        ],
+        [
+          "Triund",
+          "Trek from Dharamkot",
+          "3–4 hr"
+        ],
+        [
+          "Kangra airport",
+          "Taxi",
+          "1 hr"
+        ],
+        [
+          "Delhi",
+          "Overnight bus from McLeod",
+          "12 hr"
+        ]
+      ],
+      "tips": [
+        "Walk clockwise around temples and stupas, and around the kora path.",
+        "Bring layers: mornings and nights are cold, even in spring.",
+        "Start Triund early and carry water; the last cafes are far below the top.",
+        "Check the Dalai Lama's teaching dates if you hope to attend one.",
+        "Many cafes close early; eat before 9 pm."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "manali",
+      "name": "Manali",
+      "country": "India",
+      "region": "Himachal Pradesh",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "Cafes, cedar forests and hot springs",
+      "aliases": [
+        "old manali",
+        "vashisht",
+        "hadimba",
+        "solang"
+      ],
+      "why": "A mountain town in cedar forest: Old Manali cafes, the wooden Hadimba temple and the hot springs at Vashisht.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "Mall Road to Vashisht: every road, the river, temples, hostels, and arrows to Jogini Falls, Kasol and the airport",
+        "back": "Old Manali & Hadimba close-up: 5 places to eat, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 5,
+      "priceKey": "₹ under 200 · ₹₹ 200–700 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Dylan's Coffee House",
+          "note": "Coffee and famous cookies",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 2,
+          "name": "Cafe 1947",
+          "note": "By the river, live music some nights",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 3,
+          "name": "The Lazy Dog",
+          "note": "Riverside garden, comfort food",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 4,
+          "name": "Drifters' Cafe",
+          "note": "Backpacker cafe in Old Manali",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 5,
+          "name": "Il Forno",
+          "note": "Wood-fired pizza in an old house",
+          "price": "₹₹",
+          "when": "dn"
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Old Manali",
+          "Walk over the bridge, or auto",
+          "20 min"
+        ],
+        [
+          "Vashisht",
+          "Auto or walk",
+          "15 min"
+        ],
+        [
+          "Solang Valley",
+          "Taxi",
+          "30 min"
+        ],
+        [
+          "Kasol",
+          "Bus via Bhuntar",
+          "3 hr"
+        ],
+        [
+          "Kullu airport",
+          "Taxi",
+          "1.5 hr"
+        ],
+        [
+          "Delhi",
+          "Overnight Volvo bus",
+          "12–14 hr"
+        ]
+      ],
+      "tips": [
+        "Bring warm layers: nights are cold even in summer.",
+        "Hot springs at Vashisht are free; bathe separately by gender.",
+        "Old Manali cafes are busiest from March to June and October.",
+        "Check road status before day trips to Solang or the tunnel.",
+        "Walk through the cedar forest from Hadimba to Old Manali."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "pushkar",
+      "name": "Pushkar",
+      "country": "India",
+      "region": "Rajasthan",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "A holy lake ringed by ghats and cafes",
+      "aliases": [
+        "camel fair",
+        "pushkar mela",
+        "brahma temple"
+      ],
+      "why": "A small holy town around one lake: ghats, the Brahma temple, rooftop cafes, sunset drums and the camel fair.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "The whole town: every street, the ghats, temples, Savitri hill, hostels, and arrows to Ajmer and Jaipur",
+        "back": "The lake close-up: 10 places to eat, the main ghats, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 5,
+      "priceKey": "₹ under 150 · ₹₹ 150–600 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Honey and Spice",
+          "note": "Small organic cafe, soups and cakes",
+          "price": "₹₹",
+          "when": "d",
+          "veg": true
+        },
+        {
+          "n": 2,
+          "name": "The Laughing Buddha",
+          "note": "Vegan cafe by the ghats",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 3,
+          "name": "Out of the Blue",
+          "note": "Rooftop with a lake view",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 4,
+          "name": "Om Shiva Garden",
+          "note": "Rooftop buffet, popular with travellers",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 5,
+          "name": "Funky Monkey Cafe",
+          "note": "Travellers’ cafe on the bazaar",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 6,
+          "name": "Ganga Laffa & Falafel",
+          "note": "Falafel wraps to go",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 7,
+          "name": "Shalom Falafel",
+          "note": "Falafel near Brahma Temple",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 8,
+          "name": "Laura's Cafe",
+          "note": "Coffee stop on the bazaar",
+          "price": "₹₹",
+          "when": "d",
+          "veg": true
+        },
+        {
+          "n": 9,
+          "name": "Laxmi Sweet Bhandar",
+          "note": "Indian sweets; try malpua",
+          "price": "₹",
+          "when": "dn",
+          "veg": true
+        },
+        {
+          "n": 10,
+          "name": "Nutmeg Cafe",
+          "note": "Cafe near the temple end",
+          "price": "₹₹",
+          "when": "d",
+          "veg": true
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Around the lake",
+          "On foot",
+          "30 min"
+        ],
+        [
+          "Savitri Temple",
+          "Hike up, or ropeway",
+          "1 hr"
+        ],
+        [
+          "Ajmer",
+          "Bus from the bus stand",
+          "40 min"
+        ],
+        [
+          "Ajmer station",
+          "Taxi",
+          "30 min"
+        ],
+        [
+          "Jaipur",
+          "Bus or train via Ajmer",
+          "3 hr"
+        ],
+        [
+          "Kishangarh airport",
+          "Taxi",
+          "1 hr"
+        ]
+      ],
+      "tips": [
+        "Pushkar is a holy town: no meat or eggs, and officially no alcohol.",
+        "Take your shoes off before you step onto the ghats.",
+        "Priests may hand you flowers, then ask for a big donation. A polite no is fine.",
+        "Climb to Savitri Temple for sunrise; the ropeway is the lazy way.",
+        "Watch the sunset from the ghats on the east side of the lake."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
     { id: "hampi", name: "Hampi", country: "India", region: "Karnataka", status: "soon", tagline: "Boulders, temples and bicycle trails" },
     { id: "panjim", name: "Panjim", country: "India", region: "Goa", status: "soon", tagline: "Old Latin quarter and river walks", aliases: ["goa", "panaji", "fontainhas"] },
     { id: "kathmandu", name: "Kathmandu", country: "Nepal", region: "Bagmati", status: "soon", tagline: "Thamel, temples and Durbar Square", aliases: ["thamel"] },

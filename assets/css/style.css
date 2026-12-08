@@ -60,6 +60,7 @@ table.ga{width:100%;border-collapse:collapse;font-size:16px}
 table.ga td,table.ga th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--grey);vertical-align:top}
 table.ga th{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--tan-ink);font-weight:400}
 table.ga td:last-child{text-align:right;font-style:italic;white-space:nowrap}
+@media (max-width:380px){table.ga{font-size:15px}table.ga td,table.ga th{padding:9px 5px}table.ga td{overflow-wrap:anywhere}}
 .tag{display:inline-block;background:var(--card);border:1.5px solid var(--red);color:var(--red);font-size:13px;padding:2px 10px;border-radius:20px;white-space:nowrap}
 .tag.warn{border-color:var(--metro);color:var(--metro)}
 .tag.soon{border-color:var(--grey);color:var(--mute)}

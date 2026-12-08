@@ -177,13 +177,12 @@ await test("country and status chips filter, and combine with search", async () 
   await page.click('#statusChips button[data-s="ready"]');
   const ready = await page.locator("#catalogue .card").count();
   await page.click('#statusChips button[data-s="soon"]');
-  await page.fill("#mq", "raj");
+  await page.fill("#mq", S.name.toLowerCase());
   const soonRaj = await page.$$eval("#catalogue .card", cs => cs.map(c => c.dataset.id).sort());
   await close();
   assert(nepal.join() === "kathmandu", `nepal: ${nepal}`);
   assert(ready === readyCities.length, `ready: ${ready}`);
-  const rajSoon = soonCities.filter(c => c.region === "Rajasthan").map(c => c.id).sort();
-  assert(rajSoon.length && soonRaj.join() === rajSoon.join(), `soon + raj: ${soonRaj}, expected ${rajSoon}`);
+  assert(soonRaj.includes(S.id) && soonRaj.every(id => soonCities.some(c => c.id === id)), `soon + "${S.name}": ${soonRaj}`);
 });
 await test("no match shows the empty box with a suggestion; ?q= pre-fills the search", async () => {
   const { page, close } = await open("maps.html?q=goa");
