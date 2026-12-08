@@ -6,6 +6,7 @@ rx=re.compile(sys.argv[2],re.I); cr=re.compile(sys.argv[3],re.I) if len(sys.argv
 def cen(g):
     if g['t']=='pt':return g['c']
     p=g['c'][0][0] if g['t']=='pg' else g['c'][0]
+    if not p or not isinstance(p[0],(list,tuple)): return p if p else [0,0]
     return [sum(x for x,_ in p)/len(p),sum(y for _,y in p)/len(p)]
 rows=[(p['n'],p.get('cat'),p['conf'],p['c']) for p in d['places'] if p['n'] and rx.search(p['n'])]
 for k in ['infra','landuse','water','land']:

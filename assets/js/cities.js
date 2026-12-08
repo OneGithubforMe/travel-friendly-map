@@ -2127,6 +2127,392 @@ window.LOOKABOUT = {
       ],
       "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
     },
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "country": "India",
+      "region": "Maharashtra",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "Colaba, Fort and Marine Drive",
+      "aliases": [
+        "bombay",
+        "colaba",
+        "gateway of india",
+        "fort"
+      ],
+      "why": "Colonial Gothic stations and sea-front promenades, the Gateway of India, Irani cafés and the city's busiest street food.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "Colaba to Marine Drive: every street, the Gateway, CST station, museums, hostels, and arrows to Elephanta and the airport",
+        "back": "Colaba & Fort close-up: 7 places to eat, 1 shop, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 6,
+      "priceKey": "₹ under 250 · ₹₹ 250–800 · ₹₹₹ 800+ per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Leopold Cafe",
+          "note": "Famous old cafe on the Causeway",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 2,
+          "name": "Cafe Mondegar",
+          "note": "Jukebox and cartoon murals",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 3,
+          "name": "Olympia Coffee House",
+          "note": "Old Irani cafe: keema and chai",
+          "price": "₹",
+          "when": "d"
+        },
+        {
+          "n": 4,
+          "name": "Delhi Darbar",
+          "note": "Biryani and kebabs",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": false
+        },
+        {
+          "n": 5,
+          "name": "Theobroma",
+          "note": "Brownies and bakery",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 6,
+          "name": "Trishna",
+          "note": "Coastal seafood, famous for crab",
+          "price": "₹₹₹",
+          "when": "dn",
+          "veg": false
+        },
+        {
+          "n": 7,
+          "name": "Chetana",
+          "note": "Rajasthani and Gujarati thali",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": true
+        }
+      ],
+      "shop": [
+        {
+          "l": "A",
+          "name": "Colaba Causeway",
+          "note": "Street stalls: clothes, bags, jewellery"
+        }
+      ],
+      "getting": [
+        [
+          "Colaba ↔ CSMT",
+          "Taxi or bus",
+          "15 min"
+        ],
+        [
+          "Elephanta Caves",
+          "Ferry from the Gateway",
+          "1 hr"
+        ],
+        [
+          "Bandra",
+          "Train from Churchgate",
+          "30 min"
+        ],
+        [
+          "Airport",
+          "Taxi or app cab",
+          "1–1.5 hr"
+        ],
+        [
+          "Goa",
+          "Train (Konkan line)",
+          "9–12 hr"
+        ],
+        [
+          "Pune",
+          "Train from CSMT",
+          "3 hr"
+        ]
+      ],
+      "tips": [
+        "Walk Marine Drive at sunset, from Nariman Point to Chowpatty.",
+        "Trains have women-only coaches; watch your bags at the doors.",
+        "Elephanta ferries stop in the monsoon and on Mondays the caves close.",
+        "Colaba Causeway stalls expect bargaining; start at half.",
+        "Carry water: humid all year, very hot in April and May."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "kolkata",
+      "name": "Kolkata",
+      "country": "India",
+      "region": "West Bengal",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "Old Calcutta, by the Hooghly",
+      "aliases": [
+        "calcutta",
+        "park street",
+        "sudder street",
+        "howrah"
+      ],
+      "why": "Old Calcutta by the Hooghly: the Victoria Memorial, Howrah Bridge, College Street books and the best sweets in India.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "Howrah Bridge to the Victoria Memorial: every street, the Maidan, markets, hostels, and arrows to Kumartuli, Kalighat and the airport",
+        "back": "Sudder & Park Street close-up: 9 places to eat, 1 shop, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 7,
+      "priceKey": "₹ under 200 · ₹₹ 200–800 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Peter Cat",
+          "note": "Chelo kebab, a Park Street classic",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": false
+        },
+        {
+          "n": 2,
+          "name": "Flurys",
+          "note": "Tea room and pastries since 1927",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 3,
+          "name": "Mocambo",
+          "note": "Old-world continental dishes",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": false
+        },
+        {
+          "n": 4,
+          "name": "Trincas",
+          "note": "Live music in the evening",
+          "price": "₹₹",
+          "when": "n"
+        },
+        {
+          "n": 5,
+          "name": "Kusum Rolls",
+          "note": "Kathi rolls to go",
+          "price": "₹",
+          "when": "dn"
+        },
+        {
+          "n": 6,
+          "name": "Nahoum's",
+          "note": "Old Jewish bakery in New Market",
+          "price": "₹",
+          "when": "d"
+        },
+        {
+          "n": 7,
+          "name": "Blue Sky Cafe",
+          "note": "Backpacker cafe on Sudder Street",
+          "price": "₹",
+          "when": "dn"
+        },
+        {
+          "n": 8,
+          "name": "Nizam's",
+          "note": "Where the kathi roll began",
+          "price": "₹",
+          "when": "dn",
+          "veg": false
+        },
+        {
+          "n": 9,
+          "name": "Aminia",
+          "note": "Biryani and Mughlai dishes",
+          "price": "₹₹",
+          "when": "dn",
+          "veg": false
+        }
+      ],
+      "shop": [
+        {
+          "l": "A",
+          "name": "New Market",
+          "note": "Hundreds of stalls: clothes, spices, bags"
+        }
+      ],
+      "getting": [
+        [
+          "Sudder St ↔ Howrah",
+          "Metro or taxi",
+          "30 min"
+        ],
+        [
+          "College Street",
+          "Metro to Central, walk",
+          "20 min"
+        ],
+        [
+          "Howrah ↔ Babughat",
+          "Ferry across the river",
+          "10 min"
+        ],
+        [
+          "Kalighat",
+          "Metro from Park Street",
+          "15 min"
+        ],
+        [
+          "Airport",
+          "Taxi or app cab",
+          "1 hr"
+        ],
+        [
+          "Darjeeling",
+          "Train to NJP, then jeep",
+          "12–14 hr"
+        ]
+      ],
+      "tips": [
+        "Visit the Victoria Memorial early, then walk across the Maidan.",
+        "Sweets to try: rosogolla, mishti doi and sandesh.",
+        "Take the river ferry to see Howrah Bridge from the water.",
+        "New Market porters may follow you; a firm \"no thanks\" works.",
+        "Durga Puja (Sep/Oct) is huge: book rooms early."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
+    {
+      "id": "leh",
+      "name": "Leh",
+      "country": "India",
+      "region": "Ladakh",
+      "status": "ready",
+      "checked": "draft",
+      "tagline": "Palaces, stupas and high mountain air",
+      "aliases": [
+        "ladakh",
+        "shanti stupa",
+        "khardung la",
+        "nubra",
+        "pangong"
+      ],
+      "why": "A mud-brick old town under a nine-storey palace, prayer flags, stupas and high mountain passes at 3,500 m.",
+      "sheet": "A3 landscape, front and back",
+      "sides": {
+        "front": "The whole town: every street, Leh Palace, Shanti Stupa, the bazaar, hostels, and arrows to the airport, Thiksey & Hemis and Khardung La",
+        "back": "Main Bazaar close-up: 8 places to eat, tips, help numbers and a \"Where I'm staying\" box"
+      },
+      "areas": 5,
+      "priceKey": "₹ under 250 · ₹₹ 250–800 per person",
+      "eat": [
+        {
+          "n": 1,
+          "name": "Lamayuru Restaurant",
+          "note": "Thukpa, momos and Indian dishes",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 2,
+          "name": "The Tibetan Kitchen",
+          "note": "Tibetan dishes, book ahead in season",
+          "price": "₹₹",
+          "when": "n"
+        },
+        {
+          "n": 3,
+          "name": "Summer Harvest",
+          "note": "Long-running Fort Road restaurant",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 4,
+          "name": "Chopsticks Noodle Bar",
+          "note": "Noodles and Asian bowls",
+          "price": "₹₹",
+          "when": "dn"
+        },
+        {
+          "n": 5,
+          "name": "Gesmo",
+          "note": "Breakfast, cakes and yak-cheese pizza",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 6,
+          "name": "Lala's Cafe",
+          "note": "Old house cafe in the old town",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 7,
+          "name": "Wanderers Terrace",
+          "note": "Rooftop cafe over the bazaar",
+          "price": "₹₹",
+          "when": "d"
+        },
+        {
+          "n": 8,
+          "name": "Penguin Bakery",
+          "note": "Bread and apple pie",
+          "price": "₹",
+          "when": "d"
+        }
+      ],
+      "shop": [],
+      "getting": [
+        [
+          "Shanti Stupa",
+          "Walk up the steps",
+          "30 min"
+        ],
+        [
+          "Airport",
+          "Taxi",
+          "15 min"
+        ],
+        [
+          "Thiksey monastery",
+          "Bus or taxi",
+          "40 min"
+        ],
+        [
+          "Nubra Valley",
+          "Shared taxi over Khardung La",
+          "5 hr"
+        ],
+        [
+          "Pangong Lake",
+          "Shared taxi or bus",
+          "5 hr"
+        ],
+        [
+          "Manali",
+          "Bus or shared taxi (summer only)",
+          "2 days"
+        ]
+      ],
+      "tips": [
+        "Rest for 2 days when you arrive: Leh is at 3,500 m.",
+        "Drink lots of water and skip alcohol until you adjust.",
+        "Refill bottles at water stations instead of buying plastic.",
+        "Say \"Julley\" for hello, thank you and goodbye.",
+        "Walk clockwise around stupas and prayer wheels."
+      ],
+      "help": "Emergency 112 · Ambulance 108 · Tourist helpline 1363"
+    },
     { id: "panjim", name: "Panjim", country: "India", region: "Goa", status: "soon", tagline: "Old Latin quarter and river walks", aliases: ["goa", "panaji", "fontainhas"] },
     { id: "kathmandu", name: "Kathmandu", country: "Nepal", region: "Bagmati", status: "soon", tagline: "Thamel, temples and Durbar Square", aliases: ["thamel"] },
     { id: "bangkok", name: "Bangkok", country: "Thailand", region: "Old Town", status: "soon", tagline: "Temples, river boats and night food", aliases: ["khao san", "krung thep"] },
