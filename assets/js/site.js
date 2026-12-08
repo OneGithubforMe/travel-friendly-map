@@ -246,7 +246,7 @@
 <hr class="rule">
 ${eat.length ? `<section class="band"><div class="wrap">
   <div class="head"><div><p class="caps">On the back</p><h2>Where to eat</h2></div><p class="small it">${esc(c.priceKey || "")} · <span class="veg"></span> veg · <span class="veg n"></span> non-veg</p></div>
-  <ol class="eat">${eat.map(e => `<li><span class="num o">${esc(e.n)}</span><div><b>${esc(e.name)}</b><span class="it small">${esc(e.note || "")}</span></div><span class="meta"><span>${esc(e.price || "")}</span> <span>${when(e.when)}</span> <span class="veg${e.veg ? "" : " n"}" role="img" aria-label="${e.veg ? "veg" : "non-veg"}" title="${e.veg ? "veg" : "non-veg"}"></span></span></li>`).join("")}</ol>
+  <ol class="eat">${eat.map(e => `<li><span class="num o">${esc(e.n)}</span><div><b>${esc(e.name)}</b><span class="it small">${esc(e.note || "")}</span></div><span class="meta"><span>${esc(e.price || "")}</span> <span>${when(e.when)}</span> ${typeof e.veg === "boolean" ? `<span class="veg${e.veg ? "" : " n"}" role="img" aria-label="${e.veg ? "veg" : "non-veg"}" title="${e.veg ? "veg" : "non-veg"}"></span>` : ""}</span></li>`).join("")}</ol>
 </div></section>` : ""}
 <section class="band alt"><div class="wrap grid3">
   ${shop.length ? `<div class="box"><h3>Shopping streets</h3><ul class="legend" style="margin-top:14px">${shop.map(s => `<li><span class="num p">${esc(s.l)}</span><div><b>${esc(s.name)}</b><small>${esc(s.note || "")}</small></div></li>`).join("")}</ul></div>` : ""}

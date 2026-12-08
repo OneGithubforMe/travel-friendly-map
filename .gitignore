@@ -1,3 +1,6 @@
 node_modules/
 test-results/
 .DS_Store
+tools/mapgen/data/
+tools/mapgen/out/
+__pycache__/

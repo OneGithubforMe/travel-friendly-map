@@ -147,11 +147,12 @@ await test("search for an unknown city says so and links to ask; empty search as
 });
 
 await test("coming-soon cards keep a small label, and are short rows on a phone", async () => {
-  const { page, close } = await open("index.html", { viewport: { width: 390, height: 844 } });
-  const h = await page.$eval("#homeCards .card.soon", c => c.getBoundingClientRect().height);
+  // the home page shows ready maps first, so a soon card may only be on the all-maps page
+  const { page, close } = await open("maps.html", { viewport: { width: 390, height: 844 } });
+  const h = await page.$eval("#catalogue .card.soon", c => c.getBoundingClientRect().height);
   await close();
-  const d = await open("index.html");
-  const tag = await d.page.$eval("#homeCards .card.soon .tag", t => t.getBoundingClientRect().height);
+  const d = await open("maps.html");
+  const tag = await d.page.$eval("#catalogue .card.soon .tag", t => t.getBoundingClientRect().height);
   await d.close();
   assert(h < 170, `soon card is ${h}px tall on a phone`);
   assert(tag < 32, `"Being drawn" tag is ${tag}px tall`);
@@ -181,7 +182,8 @@ await test("country and status chips filter, and combine with search", async () 
   await close();
   assert(nepal.join() === "kathmandu", `nepal: ${nepal}`);
   assert(ready === readyCities.length, `ready: ${ready}`);
-  assert(soonRaj.join() === "pushkar,udaipur", `soon + raj: ${soonRaj}`);
+  const rajSoon = soonCities.filter(c => c.region === "Rajasthan").map(c => c.id).sort();
+  assert(rajSoon.length && soonRaj.join() === rajSoon.join(), `soon + raj: ${soonRaj}, expected ${rajSoon}`);
 });
 await test("no match shows the empty box with a suggestion; ?q= pre-fills the search", async () => {
   const { page, close } = await open("maps.html?q=goa");
@@ -192,13 +194,13 @@ await test("no match shows the empty box with a suggestion; ?q= pre-fills the se
   await page.fill("#mq", "zzzz");
   const dym2 = await page.textContent("#didYouMean");
   await close();
-  assert(ids.join() === "panjim" && val === "goa", `?q=goa gave ${ids}`);
+  assert(ids.join() === "goa-north,panjim" && val === "goa", `?q=goa gave ${ids}`);
   assert(none && /Kathmandu/.test(dym), "no empty box or suggestion");
   assert(dym2 === "", "suggested something for zzzz");
 });
 
 console.log("City page");
-await test(`${J.name}: title, facts, lists and both map sides`, async () => {
+for (const J of readyCities) await test(`${J.name}: title, facts, lists and both map sides`, async () => {
   const { page, close } = await open(`city.html?c=${J.id}`);
   const title = await page.title();
   const eat = await page.locator(".eat li").count(), shop = await page.locator(".legend .num.p").count();

@@ -30,6 +30,23 @@ This is a static website (plain HTML, CSS and JavaScript, no build step) made fo
 `checked: "draft"` shows a "Draft: check prices locally" tag. Set it to the month, like `"2027-01"`, once the
 places, prices and times are verified. Site rule: English only, on the maps and the website.
 
+## Draw a map from real data (`tools/mapgen/`)
+
+Every street, river and pin comes from real map data, never from a guess.
+
+1. Fetch the data for the city's box (about a minute):
+   `python3 tools/mapgen/data-tools/fetch_city.py <id> <west> <south> <east> <north>`
+   It reads Overture Maps (streets, water and land use come from OpenStreetMap) and writes
+   `tools/mapgen/data/<id>.json`, which is not committed. Needs `pip install requests pyarrow shapely`.
+2. Write `tools/mapgen/cities/<id>.mjs` (copy Varanasi's). Each place has `q`, its name in the data, and `near`,
+   a rough position: the pin goes on the matching record within `r` km, so a wrongly placed record can't slip in.
+   `python3 tools/mapgen/data-tools/look.py <id> "<name regex>"` lists what the data has.
+3. `node tools/mapgen/mapgen.mjs <id>` writes `front.svg`, `back.svg`, `report.txt` (what matched where, and
+   anything that didn't fit) and `site.json` (the eat, shop and getting-around lists exactly as numbered on the map)
+   into `tools/mapgen/out/<id>/`. Copy the SVGs to `maps/<id>/` and the lists into `cities.js`.
+
+The maps carry the credit "Map data © OpenStreetMap contributors, Overture Maps" (ODbL); keep it.
+
 ## Run it locally
 
 ```sh

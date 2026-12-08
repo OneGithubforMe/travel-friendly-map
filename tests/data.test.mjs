@@ -58,7 +58,7 @@ for (const c of cities) {
     if (!e.name) fail(c, `eat ${i + 1} has no name`);
     if (!/^(.)\1{0,2}$/u.test(e.price || "")) fail(c, `eat ${e.n} price "${e.price}" should be one to three currency signs`);
     if (!["d", "n", "dn"].includes(e.when)) fail(c, `eat ${e.n} when must be d, n or dn`);
-    if (typeof e.veg !== "boolean") fail(c, `eat ${e.n} veg must be true or false`);
+    if (e.veg !== undefined && typeof e.veg !== "boolean") fail(c, `eat ${e.n} veg must be true, false or left out (unsure)`);
   });
   (c.shop || []).forEach((s, i) => { if (s.l !== String.fromCharCode(65 + i)) fail(c, `shop letters must run A, B, C…: item ${i + 1} is ${s.l}`); if (!s.name) fail(c, `shop ${s.l} has no name`); });
   (c.getting || []).forEach((r, i) => { if (!Array.isArray(r) || r.length !== 3 || r.some(x => !x)) fail(c, `getting row ${i + 1} must be [to, how, time]`); });
