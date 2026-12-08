@@ -13,33 +13,30 @@
 <meta property="og:title" content="Page not found · Lookabout">
 <meta property="og:description" content="Page not found.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#e8d1a7">
+<meta name="theme-color" content="#f6eedb">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Caveat:wght@600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="404">
 <a class="skip" href="#main">Skip to content</a>
-<noscript><p>Lookabout needs JavaScript to draw the maps. The download links still work on each city page once it's on.</p></noscript>
 <header class="top"><div class="wrap">
-<a class="logo" href="index.html"><img src="assets/img/favicon.svg" alt="" width="38" height="38">Lookabout</a>
-<nav aria-label="Main"><a href="index.html#cities" data-n="home">Maps</a><a href="index.html#why" data-n="why">Why paper</a><a href="index.html#print" data-n="print">No printer?</a><a href="about.html" data-n="about">About</a></nav>
+<a class="logo" href="index.html" aria-label="Lookabout home"><b>LOOKABOUT</b><span>paper maps for wandering</span></a>
+<nav aria-label="Main"><a href="maps.html" data-n="maps">All maps</a><a href="how.html" data-n="how">How it works</a><a href="how.html#print" data-n="print">No printer?</a><a href="how.html#ask" data-n="ask">Ask for a city</a></nav>
 </div></header>
 <main id="main">
-<section class="band"><div class="wrap notice"><h1>This page wandered off.</h1><p style="margin-top:12px;font-size:18px">The page you're looking for isn't here. Try the <a href="index.html" id="homelink">map list</a> instead.</p></div></section>
+<section class="band"><div class="wrap" style="max-width:720px">
+  <p class="caps">Off the map</p><h1>This page isn't on the map.</h1>
+  <p style="margin:16px 0 24px">The link may be old, or the city may not be drawn yet.</p>
+  <div class="row"><a class="btn" href="maps.html">See all maps</a><a class="btn ghost" href="index.html">Home</a></div>
+</div></section>
 </main>
-<footer class="band"><div class="wrap">
-<div><p style="font:800 26px 'Baloo 2',sans-serif">Lookabout</p><p>Free illustrated city maps to print, fold and carry. Put the phone in your bag and look up.</p></div>
-<div><b>Cities</b><p id="footcities"></p></div>
-<div><b>Coming later</b><p>Printed maps posted to your door. Personalised keepsake maps of your trip.</p></div>
-<div><b>Good to know</b><p>Maps are free for personal use. Lookabout is in beta: details are still being checked.</p><p class="beta-line" id="contact"></p></div>
+<footer><div class="wrap">
+<span>Lookabout · free paper maps for wandering</span>
+<nav aria-label="Footer"><a href="maps.html">All maps</a><a href="how.html">How it works</a><a href="how.html#ask">Ask for a city</a><span data-contact hidden></span></nav>
+<span class="it">Street data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL)</span>
 </div></footer>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/cities.js"></script>
-<script src="assets/js/files.js"></script>
-<script src="assets/js/maps.js"></script>
 <script src="assets/js/site.js"></script>
 </body>
 </html>

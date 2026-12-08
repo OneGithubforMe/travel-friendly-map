@@ -1,61 +1,69 @@
-/* Lookabout website behaviour. Each page sets <body data-page="home|city|about|404">. */
+/* Lookabout site script. Plain JavaScript, no build step.
+ * Reads cities from window.LOOKABOUT (assets/js/cities.js) and settings from window.LOOKABOUT_CONFIG.
+ * Each page says what it is with <body data-page="...">: home, maps, city, how, 404.
+ * Map art lives at maps/<id>/front.svg and maps/<id>/back.svg, PDFs at maps/<id>/<id>-a3.pdf and -a4.pdf.
+ */
 (function () {
   "use strict";
-  const D = window.LOOKABOUT || {}, M = window.LookaboutMaps, CFG = window.LOOKABOUT_CONFIG || {};
-  const esc = M.esc;
-  const cities = (D.cities || []).filter(c => c && c.id && c.name);
-  const soon = D.comingSoon || [];
-  const files = D.files || {};
-  const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-  const page = document.body.dataset.page;
-  const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "#e2557a";
-  const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const cityUrl = c => `city.html?c=${encodeURIComponent(c.id)}`;
-  const store = {
-    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: ticks just won't persist */ } }
-  };
+  const DATA = window.LOOKABOUT || { cities: [] };
+  const CFG = window.LOOKABOUT_CONFIG || {};
+  const CITIES = DATA.cities || [];
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   const track = name => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) { /* analytics is optional */ } };
+  const page = document.body.dataset.page;
 
-  /** Find a city by name, id or alias: exact first, then starts-with, then contains (3+ letters). */
-  function findCity(query) {
-    const q = norm(query);
-    if (!q) return null;
-    const keys = c => [c.name, c.shortName, c.id, ...(c.aliases || [])].map(norm).filter(Boolean);
-    return cities.find(c => keys(c).includes(q))
-      || cities.find(c => keys(c).some(k => k.startsWith(q)))
-      || (q.length >= 3 ? cities.find(c => keys(c).some(k => k.includes(q))) : null)
-      || null;
+  const ready = c => c.status === "ready";
+  const art = (c, side) => `maps/${c.id}/${side}.svg`;
+  const pdf = (c, size) => `maps/${c.id}/${c.id}-${size}.pdf`;
+  const cityUrl = c => `city.html?c=${encodeURIComponent(c.id)}`;
+  const initials = name => name.replace(/\(.*?\)/g, "").trim().slice(0, 3).toUpperCase();
+  /** Ready cities first, then by name. */
+  const sorted = list => list.slice().sort((a, b) => (ready(b) - ready(a)) || a.name.localeCompare(b.name));
+
+  /** Find cities for a query: exact name/alias, then names that start with it, then (3+ letters) contains. */
+  function search(q, list) {
+    list = list || CITIES;
+    const n = norm(q);
+    if (!n) return list.slice();
+    const keys = c => [c.name, c.id, c.country, c.region].concat(c.aliases || []).map(norm);
+    const exact = list.filter(c => keys(c).includes(n));
+    if (exact.length) return exact;
+    const pre = list.filter(c => keys(c).some(k => k.startsWith(n) || k.split(" ").some(w => w.startsWith(n))));
+    if (pre.length || n.length < 3) return pre;
+    return list.filter(c => keys(c).some(k => k.includes(n)));
   }
-  const findSoon = query => { const q = norm(query); return q ? soon.find(n => norm(n).startsWith(q)) || null : null; };
 
-  const tile = c => {
-    const ic = c.tileIcon || (c.places && c.places[2] ? c.places[2].icon : "street");
-    return `<a class="tile" href="${cityUrl(c)}" style="--c:${safeColor(c.color)}"><div class="art"><svg viewBox="-24 -24 48 48" aria-hidden="true"><g fill="none" stroke="#1f2346" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${M.icon(ic)}</g></svg></div><div class="b"><h3>${esc(c.name)}</h3><p>${esc(c.tagline)}</p><p class="small"><b>Free</b>${c.back ? " · front &amp; back" : ""}</p></div></a>`;
-  };
-  const soonTile = n => `<div class="tile off"><div class="art"><svg viewBox="-24 -24 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="4 4">${M.ICONS.view}</g></svg></div><div class="b"><h3>${esc(n)}</h3><p>Being drawn now.</p></div></div>`;
+  /** Edit distance, for "did you mean" on typos like "varansi". */
+  function dist(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  /** Cities whose name or alias is close to q (one or two letters off). */
+  function suggest(q) {
+    const n = norm(q);
+    if (n.length < 4) return [];
+    const max = n.length > 6 ? 2 : 1;
+    return CITIES.map(c => [c, Math.min.apply(null, [c.name].concat(c.aliases || []).map(k => dist(n, norm(k))))])
+      .filter(x => x[1] <= max).sort((a, b) => a[1] - b[1]).map(x => x[0]).slice(0, 3);
+  }
+  const didYouMean = list => list.length ? `Did you mean ${list.map(h => `<a class="tlink" href="${cityUrl(h)}">${esc(h.name)}</a>`).join(" or ")}?` : "";
 
-  const INK = "#1f2346";
-  const FOLD_STEPS = `<div class="steps">
-<div class="step"><svg viewBox="0 0 200 130" aria-hidden="true"><rect x="40" y="20" width="120" height="70" rx="8" fill="#fffdf7" stroke="${INK}" stroke-width="3"/><rect x="58" y="80" width="84" height="30" rx="4" fill="#f7c548" stroke="${INK}" stroke-width="3"/><path d="M70 20v-12h60v12" fill="none" stroke="${INK}" stroke-width="3"/></svg><b>1. Print it</b><p>A3, landscape, "fit to page", both sides. No A3 printer? Print the A4 version and tape the halves together.</p></div>
-<div class="step"><svg viewBox="0 0 200 130" aria-hidden="true"><rect x="20" y="25" width="160" height="80" fill="#fffdf7" stroke="${INK}" stroke-width="3"/><path d="M100 25v80" stroke="#e2557a" stroke-width="3" stroke-dasharray="6 6"/><path d="M150 15q-40-20-60 0" fill="none" stroke="${INK}" stroke-width="3"/><path d="M90 15l-8-5v10z" fill="${INK}"/></svg><b>2. Fold in half</b><p>Front side out, along the long middle line.</p></div>
-<div class="step"><svg viewBox="0 0 200 130" aria-hidden="true"><path d="M40 30l30 10v60l-30-10zM70 40l30-10v60l-30 10zM100 30l30 10v60l-30-10zM130 40l30-10v60l-30 10z" fill="#fffdf7" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg><b>3. Zig-zag</b><p>Concertina along the dotted fold lines, like a fan.</p></div>
-<div class="step"><svg viewBox="0 0 200 130" aria-hidden="true"><rect x="70" y="20" width="60" height="90" rx="6" fill="#fffdf7" stroke="${INK}" stroke-width="3"/><path d="M82 44h36M82 58h28" stroke="#e2557a" stroke-width="4" stroke-linecap="round"/><path d="M30 100q10-30 32-30" fill="none" stroke="${INK}" stroke-width="3"/></svg><b>4. Pocket it</b><p>About the size of a passport. Out when you're lost, away when you're not.</p></div></div>`;
-
-  /* ---------- shared: header, footer, forms, analytics ---------- */
+  /* ---------- shared ---------- */
   function shared() {
-    $$("[data-fold-steps]").forEach(el => el.innerHTML = FOLD_STEPS);
-    const fc = $("#footcities");
-    if (fc) fc.innerHTML = cities.map(c => `<a href="${cityUrl(c)}">${esc(c.name)}</a>`).join(" · ");
-    const contact = $("#contact");
+    $$(".top nav a").forEach(a => { if (a.dataset.n === page) a.setAttribute("aria-current", "page"); });
+    const contact = $("[data-contact]");
     if (contact) {
-      if (CFG.contactEmail) contact.innerHTML = `Spotted a mistake on a map? Tell us: <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a>`;
+      if (CFG.contactEmail) { contact.innerHTML = `Spotted a mistake? <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a>`; contact.hidden = false; }
       else contact.remove();
     }
-    $$(".top nav a").forEach(a => { if (a.dataset.n === page) a.setAttribute("aria-current", "page"); });
+    $$("[data-needs-form]").forEach(el => { if (!CFG.formEndpoint) el.hidden = true; });
+    $$("[data-no-form]").forEach(el => { if (CFG.formEndpoint) el.hidden = true; });
     if (CFG.goatcounterCode && /^[a-z0-9-]+$/i.test(CFG.goatcounterCode)) {
       const s = document.createElement("script");
       s.async = true; s.src = "https://gc.zgo.at/count.js";
@@ -64,7 +72,6 @@
     }
   }
 
-  /** Send a small form to the configured endpoint. Shows the result in msgEl. */
   async function sendForm(data, msgEl, okText) {
     if (!CFG.formEndpoint) { msgEl.textContent = "This form isn't switched on yet."; return false; }
     msgEl.textContent = "Sending…";
@@ -78,186 +85,279 @@
       return false;
     }
   }
-  const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+  /* ---------- pieces ---------- */
+  function card(c) {
+    const where = [c.region, c.country].filter(Boolean).map(esc).join(" · ");
+    if (ready(c)) {
+      return `<a class="card" href="${cityUrl(c)}" data-id="${esc(c.id)}">
+        <div class="pic crease"><img src="${art(c, "front")}" alt="" loading="lazy" width="1414" height="1000">${c.checked === "draft" ? '<span class="tag warn">Draft</span>' : '<span class="tag">Ready to print</span>'}</div>
+        <div class="b"><span class="where">${where}</span><h3>${esc(c.name)}</h3><p class="it small">${esc(c.tagline || "")}</p></div></a>`;
+    }
+    return `<a class="card soon" href="${cityUrl(c)}" data-id="${esc(c.id)}">
+      <div class="pic blank"><span class="ini" aria-hidden="true">${esc(initials(c.name))}</span><span class="tag soon">Being drawn</span></div>
+      <div class="b"><span class="where">${where}</span><h3>${esc(c.name)}</h3><p class="it small">${esc(c.tagline || "")}</p><span class="soonnote">Being drawn</span></div></a>`;
+  }
+
+  /** A sheet that flips between front and back. */
+  function flipSheet(c, label) {
+    return `<div class="flip" role="img" aria-label="${esc(label || c.name + " map")}">
+        <div class="face"><img src="${art(c, "front")}" alt="" width="1414" height="1000"></div>
+        <div class="face b"><img src="${art(c, "back")}" alt="" width="1414" height="1000"></div>
+      </div>
+      <div class="cap"><a class="tlink small" href="${cityUrl(c)}">${esc(c.name)} map</a><button type="button" class="flipbtn" aria-pressed="false">Flip to the back ↻</button></div>`;
+  }
+  function wireFlip(root) {
+    const btn = $(".flipbtn", root), f = $(".flip", root);
+    if (!btn || !f) return;
+    btn.addEventListener("click", () => {
+      const back = f.classList.toggle("back");
+      btn.setAttribute("aria-pressed", String(back));
+      btn.textContent = back ? "Flip to the front ↻" : "Flip to the back ↻";
+    });
+  }
 
   /* ---------- home ---------- */
   function home() {
-    const hero = cities.find(c => c.id === "jaipur") || cities[0];
-    const sheet = $("#sheet");
-    if (sheet && hero) {
-      sheet.innerHTML = M.front(hero, { used: true });
-      const rp = $("#rp");
-      if (reduceMotion && rp) rp.hidden = true;
-      if (rp) rp.onclick = () => { sheet.style.animation = "none"; void sheet.offsetWidth; sheet.style.animation = ""; };
+    const feat = CITIES.find(ready);
+    const sheet = $("#featured");
+    if (sheet) {
+      if (feat) { sheet.innerHTML = flipSheet(feat, `The ${feat.name} map, front and back`); wireFlip(sheet); }
+      else sheet.remove();
     }
-    const tiles = $("#tiles");
-    if (tiles) tiles.innerHTML = cities.map(tile).join("") + soon.map(soonTile).join("");
-    const dl = $("#cl");
-    if (dl) dl.innerHTML = cities.map(c => `<option value="${esc(c.name)}">`).join("");
-    const gal = $("#gal");
-    const notes = ["Day 3, finally found it!", "Sunrise boat ✓", "Got lost. Loved it."];
-    if (gal) gal.innerHTML = cities.slice(0, 3).map((c, i) => `<figure class="polar">${M.front(c, { mini: true })}<figcaption class="hand">${esc(notes[i])}</figcaption></figure>`).join("");
-    const sf = $("#sf");
-    if (sf) sf.addEventListener("submit", e => {
+    const cards = $("#homeCards");
+    if (cards) cards.innerHTML = sorted(CITIES).slice(0, 6).map(card).join("");
+
+    const dl = $("#cityNames");
+    if (dl) dl.innerHTML = sorted(CITIES).map(c => `<option value="${esc(c.name)}">`).join("");
+    const form = $("#find"), q = $("#q"), msg = $("#findMsg");
+    if (form) form.addEventListener("submit", e => {
       e.preventDefault();
-      const raw = $("#q").value, msg = $("#sm"), m = findCity(raw), s = findSoon(raw);
-      if (m) { location.href = cityUrl(m); return; }
-      if (!raw.trim()) msg.textContent = "Type a city name first.";
-      else if (s) msg.textContent = `${s} is being drawn right now. Check back soon!`;
-      else msg.textContent = `No map for "${raw.trim().slice(0, 40)}" yet. You can ask for it on the About page.`;
+      const v = q.value.trim();
+      if (!v) { msg.textContent = "Type a city to find its map."; q.focus(); return; }
+      const hits = search(v);
+      if (hits.length === 1 || (hits.length && norm(hits[0].name) === norm(v))) { location.href = cityUrl(hits[0]); return; }
+      if (hits.length > 1) { location.href = `maps.html?q=${encodeURIComponent(v)}`; return; }
+      const close = suggest(v);
+      if (close.length) { msg.innerHTML = didYouMean(close); return; }
+      track("search-miss");
+      msg.innerHTML = `No map for "${esc(v)}" yet. <a class="tlink" href="how.html#ask">Ask for it</a> and we'll draw the most-asked first.`;
     });
+  }
+
+  /* ---------- all maps ---------- */
+  function maps() {
+    const root = $("#catalogue"), none = $("#noMaps"), count = $("#mapsCount"), q = $("#mq");
+    const countries = Array.from(new Set(CITIES.map(c => c.country))).sort();
+    const state = { country: "all", status: "all", q: new URLSearchParams(location.search).get("q") || "" };
+    if (q) q.value = state.q;
+
+    const cc = $("#countryChips");
+    cc.innerHTML = [`<button type="button" data-c="all" aria-pressed="true">All countries</button>`]
+      .concat(countries.map(k => `<button type="button" data-c="${esc(k)}" aria-pressed="false">${esc(k)}</button>`)).join("");
+    const nReady = CITIES.filter(ready).length;
+    count.textContent = `${nReady} ${nReady === 1 ? "map" : "maps"} ready to print, ${CITIES.length - nReady} being drawn.`;
+
+    function draw() {
+      let list = search(state.q);
+      if (state.country !== "all") list = list.filter(c => c.country === state.country);
+      if (state.status !== "all") list = list.filter(c => (state.status === "ready") === ready(c));
+      const groups = countries.map(k => [k, sorted(list.filter(c => c.country === k))]).filter(g => g[1].length);
+      root.innerHTML = groups.map(([k, cs]) => `<section class="country"><h2>${esc(k)} <small>${cs.length} ${cs.length === 1 ? "city" : "cities"}</small></h2><div class="cards">${cs.map(card).join("")}</div></section>`).join("");
+      none.hidden = list.length > 0;
+      const dym = $("#didYouMean");
+      if (dym) dym.innerHTML = list.length ? "" : didYouMean(suggest(state.q));
+    }
+    cc.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      state.country = b.dataset.c;
+      $$("button", cc).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      draw();
+    });
+    const sc = $("#statusChips");
+    sc.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      state.status = b.dataset.s;
+      $$("button", sc).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      draw();
+    });
+    if (q) q.addEventListener("input", () => { state.q = q.value; draw(); });
+    draw();
   }
 
   /* ---------- city ---------- */
-  function cityPage() {
-    const root = $("#city");
-    const params = new URLSearchParams(location.search);
-    const id = (params.get("c") || location.hash.slice(1) || "").trim().toLowerCase();
-    const c = cities.find(x => x.id === id) || (id ? findCity(id) : null);
+  function city() {
+    const root = $("#cityRoot");
+    const id = (new URLSearchParams(location.search).get("c") || "").trim().toLowerCase();
+    const c = CITIES.find(x => x.id === id);
     if (!c) {
       document.title = "Map not found · Lookabout";
-      root.innerHTML = `<section class="band"><div class="wrap notice"><h1>We don't have that map yet.</h1><p style="margin-top:12px;font-size:18px">${id ? `There's no map for "${esc(id.slice(0, 40))}" yet.` : "No city was chosen."} Pick one of these, or ask for a city on the <a href="about.html#ask">About page</a>.</p></div><div class="wrap"><div class="tiles">${cities.map(tile).join("")}</div></div></section>`;
+      const q = id.replace(/-/g, " ");
+      const hits = q ? (search(q).length ? search(q) : suggest(q)).slice(0, 3) : [];
+      root.innerHTML = `<section class="band"><div class="wrap"><p class="caps">Map not found</p><h1>We don't have that map yet.</h1>
+        <p class="lead" style="margin:14px 0 22px">${hits.length ? didYouMean(hits) : "Have a look at the maps we have, or ask for a city."}</p>
+        <div class="row"><a class="btn" href="maps.html">See all maps</a><a class="btn ghost" href="how.html#ask">Ask for a city</a></div></div></section>`;
       return;
     }
-    if (c.id !== id) history.replaceState(null, "", cityUrl(c));
-    const col = safeColor(c.color), short = c.shortName || c.name, f = files[c.id] || {};
     document.title = `${c.name} map · Lookabout`;
-    const md = $('meta[name="description"]');
-    if (md) md.setAttribute("content", `Free printable map of ${c.name}: ${c.tagline}. Print it, fold it, put your phone away.`);
-    const dlBtn = (size, cls, label) => f[size]
-      ? `<a class="btn ${cls}" href="maps/${encodeURIComponent(c.id)}-${size}.pdf" download="lookabout-${esc(c.id)}-${size}.pdf" data-dl="${size}">${label}</a>`
-      : `<button class="btn ${cls}" disabled>${label} (coming soon)</button>`;
-    const kb = n => n ? `${Math.max(0.1, Math.round(n / 104857.6) / 10)} MB` : "";
-    const ticks = new Set(store.get(`lookabout-ticks-${c.id}`) || []);
-    root.style.setProperty("--c", col);
-    root.innerHTML = `<section class="band"><div class="wrap"><a class="crumb" href="index.html#cities">← All maps</a>
-<div class="cityhead"><div><h1><span>${esc(c.name)}</span></h1><p>${esc(c.tagline)}</p></div></div>
-<div class="citygrid"><div>${c.back ? `<div class="tabs" role="tablist" aria-label="Map side"><button role="tab" id="tab-f" aria-selected="true" aria-controls="zb" data-side="f">Front <span>whole city</span></button><button role="tab" id="tab-b" aria-selected="false" aria-controls="zb" tabindex="-1" data-side="b">Back <span>${esc(c.back.title.toLowerCase())}</span></button></div>` : ""}
-<div class="zoomwrap"><div class="zoombox" id="zb" tabindex="0" role="region" aria-label="Map preview. Use + and - to zoom, arrow keys or drag to move."><div class="zoomin" id="zi">${M.front(c)}</div></div><div class="zctl"><button id="zp" aria-label="Zoom in">+</button><button id="zm" aria-label="Zoom out" disabled>−</button></div></div><p class="hand" style="margin-top:12px;color:var(--mute)">Zoom in, then drag around. This is what you'll print.</p></div>
-<aside class="side"><h2 style="font-size:24px">Take ${esc(short)} with you</h2>${dlBtn("a3", "big", "Download free map")}<p class="small" style="margin-top:-6px">PDF · A3 landscape${c.back ? ", front and back" : ""}${f.a3 ? ` · ${kb(f.a3.bytes)}` : ""}</p>${dlBtn("a4", "ghost", "A4 version (tape two halves)")}
-<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="share" style="flex:1">${navigator.share ? "Share" : "Copy link"}</button></div><p class="small" id="sharemsg" aria-live="polite"></p>
-<div class="dlnote" id="dln" hidden aria-live="polite"><b id="dlt"></b><p>No printer? Any hostel desk or print shop can do it. Ask for <b>A3, colour, both sides</b>. <a href="index.html#print">More printing help</a></p>
-<form id="nf" data-needs-form novalidate><label for="ne" style="font-weight:800;display:block;margin-bottom:6px">Want it printed on proper paper? We'll email you once, when posted maps launch.</label><div class="row"><input id="ne" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn" type="submit">Notify me</button></div><p id="nm" class="hand" aria-live="polite"></p></form></div>
-<p class="hand">Free forever. No sign-up, no pop-ups.</p></aside></div>
-${c.status === "draft" ? `<p class="beta"><b>Beta map.</b> We're still checking every detail. Prices and opening times change, so double-check on the ground.</p>` : ""}</div></section>
-<section class="band"><div class="wrap two"><div><h2>Why go here</h2><ul class="why">${(c.whyGo || []).map(w => `<li><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3l3.5 7.5 8 1-6 5.5 1.7 8L15 21l-7.2 4 1.7-8-6-5.5 8-1z" fill="var(--c)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>${esc(w)}</span></li>`).join("")}</ul></div>
-<div><h2>What's on the map</h2><ul class="places">${(c.places || []).map((p, i) => `<li><label><input type="checkbox" data-tick="${i}"${ticks.has(i) ? " checked" : ""}><span class="num">${i + 1}</span><span><b>${esc(p.name)}</b><span class="hand">${esc(p.note)}</span></span></label></li>`).join("")}</ul><p class="small" style="margin-top:8px">Tick them here to plan. Each place has a tick box on the paper map too.</p></div></div></section>
-<section class="band gold"><div class="wrap"><h2>How to print and fold</h2>${FOLD_STEPS}</div></section>
-${cities.length > 1 ? `<section class="band"><div class="wrap"><h2>More maps</h2><div class="tiles">${cities.filter(x => x !== c).slice(0, 4).map(tile).join("")}</div></div></section>` : ""}`;
+    const where = [c.region, c.country].filter(Boolean).map(esc).join(" · ");
 
-    // Zoom and pan
-    const zb = $("#zb"), zi = $("#zi"), zp = $("#zp"), zm = $("#zm");
-    const Z_MIN = 1, Z_MAX = 3, Z_STEP = 0.5;
-    let z = 1;
-    const setZ = n => {
-      const nz = Math.round(Math.max(Z_MIN, Math.min(Z_MAX, n)) * 100) / 100;
-      const cx = (zb.scrollLeft + zb.clientWidth / 2) / zi.offsetWidth, cy = (zb.scrollTop + zb.clientHeight / 2) / zi.offsetHeight;
-      z = nz; zi.style.width = z * 100 + "%";
-      zp.disabled = z >= Z_MAX; zm.disabled = z <= Z_MIN;
-      requestAnimationFrame(() => { zb.scrollLeft = cx * zi.offsetWidth - zb.clientWidth / 2; zb.scrollTop = cy * zi.offsetHeight - zb.clientHeight / 2; });
-    };
-    zp.onclick = () => setZ(z + Z_STEP);
-    zm.onclick = () => setZ(z - Z_STEP);
-    zb.addEventListener("keydown", e => {
-      if (e.key === "+" || e.key === "=") { e.preventDefault(); setZ(z + Z_STEP); }
-      else if (e.key === "-" || e.key === "_") { e.preventDefault(); setZ(z - Z_STEP); }
-      else if (e.key === "0") { e.preventDefault(); setZ(1); }
-    });
-    let drag = null;
-    zb.addEventListener("pointerdown", e => {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      drag = [e.clientX, e.clientY, zb.scrollLeft, zb.scrollTop];
-      zb.classList.add("drag");
-      try { zb.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
-    });
-    zb.addEventListener("pointermove", e => { if (drag) { zb.scrollLeft = drag[2] - (e.clientX - drag[0]); zb.scrollTop = drag[3] - (e.clientY - drag[1]); } });
-    const endDrag = () => { drag = null; zb.classList.remove("drag"); };
-    zb.addEventListener("pointerup", endDrag);
-    zb.addEventListener("pointercancel", endDrag);
-    zb.addEventListener("lostpointercapture", endDrag);
+    if (!ready(c)) {
+      root.innerHTML = `<section class="band"><div class="wrap grid2" style="align-items:center">
+        <div><p class="caps">${where}</p><h1>${esc(c.name)}</h1><p class="it" style="font-size:20px;margin:10px 0 18px">${esc(c.tagline || "")}</p>
+          <p class="notice">This map is being drawn. We draw the most-asked cities first, so asking moves it up the list.</p>
+          <div class="row" style="margin-top:20px"><a class="btn" href="how.html#ask">Ask for ${esc(c.name)}</a><a class="btn ghost" href="maps.html">See maps ready now</a></div></div>
+        <div class="cards soonart" style="grid-template-columns:1fr"><div class="card soon"><div class="pic blank"><span class="ini" aria-hidden="true">${esc(initials(c.name))}</span><span class="tag soon">Being drawn</span></div></div></div>
+      </div></section>`;
+      return;
+    }
 
-    // Front / back tabs (with arrow-key support)
-    const tabs = $$("[data-side]");
-    const select = t => {
-      tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
-      zi.innerHTML = t.dataset.side === "b" ? M.back(c) : M.front(c);
-      zb.setAttribute("aria-labelledby", t.id);
-      setZ(1); zb.scrollLeft = 0; zb.scrollTop = 0;
-    };
-    tabs.forEach((t, i) => {
-      t.onclick = () => select(t);
-      t.addEventListener("keydown", e => {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-        n.focus(); select(n);
-      });
-    });
+    const eat = c.eat || [], shop = c.shop || [];
+    const when = w => ({ d: "day", n: "night", dn: "day & night" }[w] || "");
+    const checked = c.checked === "draft"
+      ? `<span class="tag warn" title="Places, prices and times not yet checked">Draft: check prices locally</span>`
+      : (c.checked ? `<span class="tag">Checked ${esc(c.checked)}</span>` : "");
+    root.innerHTML = `
+<section class="band" style="padding-bottom:20px"><div class="wrap">
+  <p class="small"><a class="tlink" href="maps.html">All maps</a> · ${where}</p>
+  <div class="cityhead"><div><h1>${esc(c.name)}</h1><p class="it" style="font-size:20px;margin-top:6px">${esc(c.tagline || "")}</p></div>
+    <div class="row">${c.sheet ? `<span class="tag">${esc(c.sheet)}</span>` : ""}${c.areas ? `<span class="tag">${esc(c.areas)} neighbourhoods</span>` : ""}${eat.length ? `<span class="tag">${eat.length} places to eat</span>` : ""}${checked}</div></div>
+  ${c.why ? `<p style="margin-top:16px;max-width:70ch;font-size:19px">${esc(c.why)}</p>` : ""}
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap citygrid">
+  <div>
+    <div class="tools">
+      <div class="tabs" role="group" aria-label="Map side"><button type="button" aria-pressed="true" data-side="front">Front</button><button type="button" aria-pressed="false" data-side="back">Back</button></div>
+      <div class="zoom"><button type="button" class="zb" data-z="-1" aria-label="Zoom out">−</button><button type="button" class="zb" data-z="1" aria-label="Zoom in">+</button><button type="button" class="zb txt" data-z="0">Reset</button></div>
+    </div>
+    <div class="viewer" id="viewer" tabindex="0" aria-label="${esc(c.name)} map. Use plus and minus to zoom, drag or arrow keys to move."><div class="stage"><img id="sideImg" src="${art(c, "front")}" alt="Front of the ${esc(c.name)} map" width="1414" height="1000"></div></div>
+    <p class="small it zhint">Zoom with + and −, pinch, or Ctrl + scroll. Drag to move.</p>
+    <p class="small" id="sideText" style="margin-top:6px">${esc((c.sides || {}).front || "")}</p>
+  </div>
+  <aside class="side">
+    <div class="box red"><h3>Free to print</h3><p class="small" style="margin:6px 0 14px">One sheet, both sides. Print it, fold it, keep it.</p>
+      <div class="dl"><a class="btn" href="${pdf(c, "a3")}" download data-dl="a3">Download A3 PDF <small>2 pages</small></a><a class="btn ghost" href="${pdf(c, "a4")}" download data-dl="a4">Download A4 PDF <small>4 pages</small></a></div>
+      <p class="small" style="margin-top:12px"><a class="tlink" href="how.html#print">No printer? Here's how</a></p>
+      <button type="button" class="share" id="shareBtn">Send this map to a friend</button><p class="small shareurl" id="shareMsg" aria-live="polite"></p>
+    </div>
+    <div class="box" style="margin-top:20px"><h3>Fold it to pocket size</h3><ol class="steps"><li>Fold in half, front outside.</li><li>Fold in half again.</li><li>Concertina into thirds, title on top.</li></ol></div>
+  </aside>
+</div></section>
+<hr class="rule">
+${eat.length ? `<section class="band"><div class="wrap">
+  <div class="head"><div><p class="caps">On the back</p><h2>Where to eat</h2></div><p class="small it">${esc(c.priceKey || "")} · <span class="veg"></span> veg · <span class="veg n"></span> non-veg</p></div>
+  <ol class="eat">${eat.map(e => `<li><span class="num o">${esc(e.n)}</span><div><b>${esc(e.name)}</b><span class="it small">${esc(e.note || "")}</span></div><span class="meta"><span>${esc(e.price || "")}</span> <span>${when(e.when)}</span> <span class="veg${e.veg ? "" : " n"}" role="img" aria-label="${e.veg ? "veg" : "non-veg"}" title="${e.veg ? "veg" : "non-veg"}"></span></span></li>`).join("")}</ol>
+</div></section>` : ""}
+<section class="band alt"><div class="wrap grid3">
+  ${shop.length ? `<div class="box"><h3>Shopping streets</h3><ul class="legend" style="margin-top:14px">${shop.map(s => `<li><span class="num p">${esc(s.l)}</span><div><b>${esc(s.name)}</b><small>${esc(s.note || "")}</small></div></li>`).join("")}</ul></div>` : ""}
+  ${(c.getting || []).length ? `<div class="box"><h3>Getting around</h3><table class="ga" style="margin-top:10px"><thead><tr><th>To</th><th>How</th><th>Time</th></tr></thead><tbody>${c.getting.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></div>` : ""}
+  <div class="box">${(c.tips || []).length ? `<h3>Tips</h3><ul class="legend" style="margin-top:14px">${c.tips.map(t => `<li><span class="num dot"></span><div>${esc(t)}</div></li>`).join("")}</ul>` : ""}
+    ${c.help ? `<h3 style="margin-top:22px">Help</h3><p style="margin-top:6px">${esc(c.help)}</p>` : ""}</div>
+</div></section>`;
 
-    // Downloads
-    $$("[data-dl]").forEach(a => a.addEventListener("click", () => {
-      track(`download-${c.id}-${a.dataset.dl}`);
-      $("#dln").hidden = false;
-      $("#dlt").textContent = `Your ${c.name} map (${a.dataset.dl.toUpperCase()}) is downloading.`;
+    // front/back tabs
+    const img = $("#sideImg"), sideText = $("#sideText");
+    $$(".tabs button", root).forEach(b => b.addEventListener("click", () => {
+      const side = b.dataset.side;
+      $$(".tabs button", root).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      img.src = art(c, side);
+      img.alt = `${side === "front" ? "Front" : "Back"} of the ${c.name} map`;
+      sideText.textContent = (c.sides || {})[side] || "";
+      setZoom(1, 0, 0);
     }));
 
-    // Share or copy link
-    $("#share").onclick = async () => {
-      const msg = $("#sharemsg"), url = location.href;
-      if (navigator.share) {
-        try { await navigator.share({ title: `${c.name} map · Lookabout`, url }); } catch (e) { /* user closed the share sheet */ }
+    // zoom and drag
+    const viewer = $("#viewer"), stage = $(".stage", viewer);
+    let z = 1, x = 0, y = 0;
+    function clamp() {
+      const w = viewer.clientWidth, h = viewer.clientHeight;
+      x = Math.min(0, Math.max(w - w * z, x));
+      y = Math.min(0, Math.max(h - h * z, y));
+    }
+    function setZoom(nz, cx, cy) {
+      nz = Math.max(1, Math.min(5, nz));
+      if (cx == null) { cx = viewer.clientWidth / 2; cy = viewer.clientHeight / 2; }
+      x = cx - (cx - x) * (nz / z); y = cy - (cy - y) * (nz / z); z = nz;
+      clamp();
+      stage.style.transform = `translate(${x}px,${y}px) scale(${z})`;
+      viewer.classList.toggle("zoomed", z > 1);
+    }
+    $$(".zoom .zb", root).forEach(b => b.addEventListener("click", () => {
+      const d = +b.dataset.z;
+      if (d === 0) { z = 1; x = 0; y = 0; setZoom(1); } else setZoom(z * (d > 0 ? 1.6 : 1 / 1.6));
+    }));
+    viewer.addEventListener("wheel", e => {
+      if (!e.ctrlKey && !e.metaKey) return; // plain scrolling scrolls the page; Ctrl + scroll (and trackpad pinch) zooms
+      e.preventDefault();
+      const r = viewer.getBoundingClientRect();
+      setZoom(z * (e.deltaY < 0 ? 1.25 : 0.8), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    viewer.addEventListener("dblclick", e => { const r = viewer.getBoundingClientRect(); setZoom(z > 2.5 ? 1 : z * 2, e.clientX - r.left, e.clientY - r.top); });
+    const pts = new Map(); let pinch = null;
+    viewer.addEventListener("pointerdown", e => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { viewer.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+      if (pts.size === 2) { const [a, b] = Array.from(pts.values()); pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z }; }
+    });
+    viewer.addEventListener("pointermove", e => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      if (e.pointerType === "mouse" && !e.buttons) { pts.delete(e.pointerId); return; }
+      if (pts.size === 2 && pinch) {
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const [a, b] = Array.from(pts.values()), r = viewer.getBoundingClientRect();
+        setZoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
         return;
       }
-      try { await navigator.clipboard.writeText(url); msg.textContent = "Link copied. Send it to your travel buddy."; }
-      catch (e) {
-        msg.innerHTML = `<label for="urlbox">Copy this link:</label><input class="urlbox" id="urlbox" readonly value="${esc(url)}">`;
-        const box = $("#urlbox"); box.focus(); box.select();
+      if (z === 1) return;
+      x += e.clientX - p.x; y += e.clientY - p.y; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      setZoom(z, 0, 0);
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+    viewer.addEventListener("pointerup", up); viewer.addEventListener("pointercancel", up);
+    viewer.addEventListener("keydown", e => {
+      const k = e.key, step = 60;
+      if (k === "+" || k === "=") setZoom(z * 1.6);
+      else if (k === "-") setZoom(z / 1.6);
+      else if (k === "0") { z = 1; x = 0; y = 0; setZoom(1); }
+      else if (z > 1 && k.startsWith("Arrow")) { x += k === "ArrowLeft" ? step : k === "ArrowRight" ? -step : 0; y += k === "ArrowUp" ? step : k === "ArrowDown" ? -step : 0; setZoom(z, 0, 0); }
+      else return;
+      e.preventDefault();
+    });
+    window.addEventListener("resize", () => setZoom(z, 0, 0));
+
+    // downloads and share
+    $$("[data-dl]", root).forEach(a => a.addEventListener("click", () => track(`download-${c.id}-${a.dataset.dl}`)));
+    const shareBtn = $("#shareBtn"), shareMsg = $("#shareMsg");
+    shareBtn.addEventListener("click", async () => {
+      const url = location.href.split("#")[0];
+      const text = `Free printable ${c.name} map from Lookabout`;
+      try {
+        if (navigator.share) { await navigator.share({ title: document.title, text, url }); return; }
+        await navigator.clipboard.writeText(url);
+        shareMsg.textContent = "Link copied. Paste it to your travel buddy.";
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        shareMsg.innerHTML = `Copy this link: <input type="text" readonly value="${esc(url)}" aria-label="Map link">`;
+        const inp = $("input", shareMsg); inp.focus(); inp.select();
       }
-    };
-
-    // Notify form
-    const nf = $("#nf");
-    if (nf) nf.addEventListener("submit", async e => {
-      e.preventDefault();
-      const v = $("#ne").value.trim(), m = $("#nm");
-      if (!validEmail(v)) { m.textContent = "That email looks a bit off. Try again?"; return; }
-      if (await sendForm({ type: "notify-prints", email: v, city: c.id }, m, "Lovely. Just one email, when printed maps launch.")) nf.reset();
-    });
-
-    // Remember ticks on this device
-    $$("[data-tick]").forEach(cb => cb.addEventListener("change", () => {
-      const i = +cb.dataset.tick;
-      cb.checked ? ticks.add(i) : ticks.delete(i);
-      store.set(`lookabout-ticks-${c.id}`, [...ticks]);
-    }));
-  }
-
-  /* ---------- about ---------- */
-  function about() {
-    const hero = cities.find(c => c.id === "jaipur") || cities[0];
-    const art = $("#aboutart");
-    if (art && hero) art.innerHTML = M.front(hero);
-    const rq = $("#rq");
-    if (rq) rq.addEventListener("submit", async e => {
-      e.preventDefault();
-      const v = $("#rc").value.trim().slice(0, 80), m = $("#rm");
-      if (!v) { m.textContent = "Type a city first."; return; }
-      const have = findCity(v);
-      if (have) { m.innerHTML = `Good news: we already have <a href="${cityUrl(have)}">${esc(have.name)}</a>.`; return; }
-      if (await sendForm({ type: "city-request", city: v }, m, `Noted: ${v}. Thanks!`)) rq.reset();
     });
   }
 
-  try {
-    shared();
-    if (page === "home") home();
-    else if (page === "city") cityPage();
-    else if (page === "about") about();
-    // Forms need a form service (see config.js). Run after pages have drawn their forms.
-    $$("[data-needs-form]").forEach(el => { if (!CFG.formEndpoint) el.hidden = true; });
-    $$("[data-no-form]").forEach(el => { if (CFG.formEndpoint) el.hidden = true; });
-  } catch (err) {
-    console.error(err);
-    const main = $("main");
-    if (main && !main.children.length) main.innerHTML = '<section class="band"><div class="wrap"><h1>Something went wrong.</h1><p>Please reload the page.</p></div></section>';
+  /* ---------- how it works ---------- */
+  function how() {
+    const form = $("#askForm");
+    if (!form) return;
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const msg = $(".msg", form);
+      const data = { type: "ask-city", city: form.city.value.trim(), email: form.email.value.trim() };
+      if (!data.city) { msg.textContent = "Which city?"; return; }
+      if (form.website && form.website.value) { msg.textContent = `Thanks! ${data.city} is on the list.`; return; } // bots fill the hidden field
+      if (await sendForm(data, msg, `Thanks! ${data.city} is on the list.`)) { form.reset(); track("ask-city"); }
+    });
   }
+
+  shared();
+  ({ home, maps, city, how }[page] || function () {})();
+  window.LookaboutSite = { search, suggest, norm };
 })();

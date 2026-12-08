@@ -1,76 +1,69 @@
-// Checks city data for mistakes that would break or garble a map.
+// Checks the city list for mistakes that would break a page or a map.
 // Run: node tests/data.test.mjs
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ctx = { window: {} };
-for (const f of ["assets/js/cities.js", "assets/js/files.js", "assets/js/maps.js"]) vm.runInNewContext(readFileSync(path.join(root, f), "utf8"), ctx);
-const { cities, comingSoon, files } = ctx.window.LOOKABOUT;
-const M = ctx.window.LookaboutMaps;
+vm.runInNewContext(readFileSync(path.join(root, "assets/js/cities.js"), "utf8"), ctx);
+const { cities } = ctx.window.LOOKABOUT;
 
 const problems = [];
-const fail = (c, msg) => problems.push(`${c ? c.id + ": " : ""}${msg}`);
-const W = 1414, H = 1000;
-// Boxes drawn on every front side that labels must not cover.
-const reserved = c => [
-  ["title box", 28, 28, 368, 224],
-  ["notes box", 28, 776, 368, 972],
-  ["compass", 1300, 20, 1394, 116],
-  ...(c.gettingAround ? [["getting-around box", 1100, 762, 1390, 970]] : [])
-];
-const overlap = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const fail = (c, msg) => problems.push(`${c && c.id ? c.id + ": " : ""}${msg}`);
+// English only: Latin letters, digits, punctuation and a few symbols (₹ € £ $ ฿ · – — …). No other scripts.
+const NON_LATIN = /[Ͱ-ᶿ⺀-￯]/;
+const walk = (v, f) => typeof v === "string" ? f(v) : v && typeof v === "object" ? Object.values(v).forEach(x => walk(x, f)) : null;
 
-const ids = new Set();
+if (!Array.isArray(cities) || !cities.length) fail(null, "no cities in assets/js/cities.js");
+const ids = new Set(), names = new Set();
 for (const c of cities) {
   if (!/^[a-z0-9-]+$/.test(c.id || "")) fail(c, `id "${c.id}" must be lower-case letters, digits or dashes`);
   if (ids.has(c.id)) fail(c, "duplicate id");
   ids.add(c.id);
-  for (const k of ["name", "tagline", "color"]) if (!c[k]) fail(c, `missing ${k}`);
-  if (!/^#[0-9a-f]{6}$/i.test(c.color || "")) fail(c, `color "${c.color}" must look like #e2557a`);
-  if (!c.places || c.places.length < 2) fail(c, "needs at least 2 places");
-  if (!c.whyGo || !c.whyGo.length) fail(c, "needs at least one whyGo line");
-  if (c.gettingAround && c.gettingAround.length > 4) fail(c, "gettingAround shows at most 4 lines");
-  const boxes = [];
-  (c.places || []).forEach((p, i) => {
-    const tag = `place ${i + 1} "${p.name}"`;
-    if (!M.ICONS[p.icon]) fail(c, `${tag}: unknown icon "${p.icon}"`);
-    if (!(p.x >= 40 && p.x <= W - 40 && p.y >= 40 && p.y <= H - 40)) fail(c, `${tag}: pin (${p.x},${p.y}) is off the sheet`);
-    const w = Math.max(p.name.length * 15.5, p.note.length * 11.6) + 62;
-    const x = p.labelSide === "left" ? p.x - 44 - w : p.x + 44;
-    const label = [x, p.y - 36, x + w, p.y + 38], pin = [p.x - 36, p.y - 40, p.x + 40, p.y + 36];
-    if (label[0] < 0 || label[2] > W) fail(c, `${tag}: label runs off the ${label[0] < 0 ? "left" : "right"} edge (try labelSide "left"/right or shorter text)`);
-    for (const [n, ...r] of reserved(c)) {
-      if (overlap(label, r)) fail(c, `${tag}: label covers the ${n}`);
-      if (overlap(pin, r)) fail(c, `${tag}: pin covers the ${n}`);
-    }
-    boxes.forEach(([j, b]) => { if (overlap(label, b)) fail(c, `${tag}: label overlaps place ${j + 1}`); });
-    boxes.push([i, label], [i, pin]);
-  });
-  if (c.back) {
-    const b = c.back;
-    if ((b.eat || []).length > 6) fail(c, "back: at most 6 eat entries fit");
-    if ((b.shop || []).length > 4) fail(c, "back: at most 4 shop entries fit");
-    [...(b.eat || []), ...(b.shop || []), ...(b.sights || [])].forEach(e => {
-      if (!(e.x >= 560 && e.x <= 1400 && e.y >= 40 && e.y <= 880)) fail(c, `back: "${e.name}" (${e.x},${e.y}) is outside the map area`);
-    });
+  if (names.has(c.name)) fail(c, "duplicate name");
+  names.add(c.name);
+  for (const k of ["name", "country", "tagline"]) if (!c[k] || typeof c[k] !== "string") fail(c, `missing ${k}`);
+  if (!["ready", "soon"].includes(c.status)) fail(c, `status must be "ready" or "soon", not "${c.status}"`);
+  if (c.aliases && !Array.isArray(c.aliases)) fail(c, "aliases must be a list");
+  walk(c, s => { if (NON_LATIN.test(s)) fail(c, `non-English script in "${s.slice(0, 40)}" (site rule: English only)`); });
+
+  if (c.status !== "ready") continue;
+  for (const k of ["why", "sheet", "checked"]) if (!c[k]) fail(c, `ready city needs ${k}`);
+  if (!c.sides || !c.sides.front || !c.sides.back) fail(c, "ready city needs sides.front and sides.back");
+  if (c.checked && c.checked !== "draft" && !/^\d{4}-\d{2}$/.test(c.checked)) fail(c, `checked must be "draft" or a month like 2027-01`);
+  for (const side of ["front", "back"]) {
+    const f = path.join(root, "maps", c.id, `${side}.svg`);
+    if (!existsSync(f)) { fail(c, `missing maps/${c.id}/${side}.svg`); continue; }
+    const svg = readFileSync(f, "utf8");
+    if (!/viewBox="0 0 1414 1000"/.test(svg)) fail(c, `${side}.svg must have viewBox "0 0 1414 1000" (A3 landscape)`);
+    if (side === "front" && !/OpenStreetMap/.test(svg)) fail(c, "front.svg must credit OpenStreetMap contributors");
+    const text = svg.replace(/<[^>]+>/g, " ");
+    if (NON_LATIN.test(text)) fail(c, `${side}.svg has non-English text (site rule: English only)`);
   }
-  // Rendering must not throw and must escape text.
-  try { for (const svg of [M.front(c), M.front(c, { mini: true }), M.front(c, { used: true }), M.back(c)]) if (/<script/i.test(svg)) fail(c, "SVG contains a script tag"); }
-  catch (e) { fail(c, `rendering failed: ${e.message}`); }
-  // Printable files
   for (const size of ["a3", "a4"]) {
-    if (!files || !files[c.id] || !files[c.id][size]) fail(c, `no ${size} entry in assets/js/files.js (run node tools/make-pdfs.mjs)`);
-    if (!existsSync(path.join(root, "maps", `${c.id}-${size}.pdf`))) fail(c, `maps/${c.id}-${size}.pdf is missing`);
+    const f = path.join(root, "maps", c.id, `${c.id}-${size}.pdf`);
+    if (!existsSync(f)) fail(c, `missing maps/${c.id}/${c.id}-${size}.pdf (run npm run pdfs)`);
+    else {
+      if (statSync(f).size < 20000) fail(c, `${c.id}-${size}.pdf looks empty`);
+      for (const side of ["front", "back"]) {
+        const svg = path.join(root, "maps", c.id, `${side}.svg`);
+        if (existsSync(svg) && statSync(svg).mtimeMs > statSync(f).mtimeMs + 1000) fail(c, `${c.id}-${size}.pdf is older than ${side}.svg (run npm run pdfs)`);
+      }
+    }
   }
+  (c.eat || []).forEach((e, i) => {
+    if (e.n !== i + 1) fail(c, `eat numbers must run 1, 2, 3…: item ${i + 1} is ${e.n}`);
+    if (!e.name) fail(c, `eat ${i + 1} has no name`);
+    if (!/^(.)\1{0,2}$/u.test(e.price || "")) fail(c, `eat ${e.n} price "${e.price}" should be one to three currency signs`);
+    if (!["d", "n", "dn"].includes(e.when)) fail(c, `eat ${e.n} when must be d, n or dn`);
+    if (typeof e.veg !== "boolean") fail(c, `eat ${e.n} veg must be true or false`);
+  });
+  (c.shop || []).forEach((s, i) => { if (s.l !== String.fromCharCode(65 + i)) fail(c, `shop letters must run A, B, C…: item ${i + 1} is ${s.l}`); if (!s.name) fail(c, `shop ${s.l} has no name`); });
+  (c.getting || []).forEach((r, i) => { if (!Array.isArray(r) || r.length !== 3 || r.some(x => !x)) fail(c, `getting row ${i + 1} must be [to, how, time]`); });
 }
-for (const n of comingSoon || []) if (cities.some(c => c.name.toLowerCase() === String(n).toLowerCase())) fail(null, `"${n}" is both live and coming soon`);
+if (!cities.some(c => c.status === "ready")) fail(null, "at least one city must be ready");
 
-// Escaping check with hostile text.
-const evil = { ...cities[0], name: '<img src=x onerror=alert(1)>', places: cities[0].places.map(p => ({ ...p, note: "</text><script>x</script>" })) };
-if (/<img|<script/i.test(M.front(evil))) fail(null, "map text is not escaped");
-
-if (problems.length) { console.error(`✗ ${problems.length} data problem(s):\n- ` + problems.join("\n- ")); process.exit(1); }
-console.log(`✓ data: ${cities.length} cities, ${cities.reduce((n, c) => n + c.places.length, 0)} places, no problems`);
+if (problems.length) { console.log(`Data check: ${problems.length} problem(s)`); problems.forEach(p => console.log("  ✗ " + p)); process.exit(1); }
+console.log(`Data check: ${cities.length} cities OK (${cities.filter(c => c.status === "ready").length} ready)`);

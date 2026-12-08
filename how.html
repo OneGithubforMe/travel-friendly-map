@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Lookabout</title>
+<meta name="description" content="How Lookabout maps are made, how to print and fold them, and how to ask for a city.">
+<meta property="og:title" content="How it works · Lookabout">
+<meta property="og:description" content="How Lookabout maps are made, how to print and fold them, and how to ask for a city.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f6eedb">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="how">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="index.html" aria-label="Lookabout home"><b>LOOKABOUT</b><span>paper maps for wandering</span></a>
+<nav aria-label="Main"><a href="maps.html" data-n="maps">All maps</a><a href="how.html" data-n="how">How it works</a><a href="how.html#print" data-n="print">No printer?</a><a href="how.html#ask" data-n="ask">Ask for a city</a></nav>
+</div></header>
+<main id="main">
+<section class="band"><div class="wrap grid2">
+  <div><p class="caps">How it works</p><h1 style="margin-bottom:18px">Maps you can hold, fold and keep.</h1>
+    <p class="it" style="font-size:19px">Every map is drawn from real street data, then filled with the places worth your time, and checked before it's marked ready.</p></div>
+  <ol class="legend box">
+    <li><span class="num">1</span><div><b>Real streets</b><small>OpenStreetMap data, drawn in our hostel-map style. Every street is where it really is.</small></div></li>
+    <li><span class="num">2</span><div><b>Picked and checked</b><small>Food, markets and transport checked against real sources. Maps not yet checked say "Draft".</small></div></li>
+    <li><span class="num">3</span><div><b>Free to print</b><small>Download the PDF. No account, no pop-ups.</small></div></li>
+    <li><span class="num">4</span><div><b>Later: printed and posted</b><small>A folded map or a travel notebook, with your own notes.</small></div></li>
+  </ol>
+</div></section>
+
+<section class="band alt" id="print"><div class="wrap grid2">
+  <div><p class="caps">Printing</p><h2 style="margin-bottom:16px">No printer? Here's how.</h2>
+    <table class="ga"><thead><tr><th>Where</th><th>How</th><th>Rough cost</th></tr></thead><tbody>
+      <tr><td><b>Hostel desk</b></td><td>Ask reception to print one A3, or two A4 per side</td><td>often free</td></tr>
+      <tr><td><b>Print or copy shop</b></td><td>Show the PDF on your phone, ask for A3 colour, both sides</td><td>small fee</td></tr>
+      <tr><td><b>Hotel business centre</b></td><td>Email the PDF to them</td><td>varies</td></tr>
+      <tr><td><b>Before you fly</b></td><td>Print at home or work, fold it into your passport</td><td>free</td></tr>
+    </tbody></table></div>
+  <div class="box"><h3>Print settings</h3>
+    <ol class="steps"><li><span><b>A3 PDF:</b> paper A3, landscape, "actual size", both sides, flip on the short edge.</span></li><li><span><b>A4 PDF:</b> four A4 pages. Tape pages 1 and 2 together for the front, 3 and 4 for the back. They overlap a little so nothing is lost.</span></li><li><span>Black and white works too. Colour helps the landmarks stand out.</span></li></ol>
+    <h3 style="margin-top:24px">Fold it to pocket size</h3>
+    <ol class="steps"><li>Fold in half, front outside.</li><li>Fold in half again.</li><li>Concertina into thirds, title on top.</li></ol></div>
+</div></section>
+
+<section class="band" id="ask"><div class="wrap grid2">
+  <div class="box red">
+    <h2 style="font-size:28px">Ask for a city</h2>
+    <p style="margin:8px 0 16px">Tell us where you're going next. We draw the most-asked cities first.</p>
+    <form id="askForm" data-needs-form><div class="row"><label class="small" for="askCity" style="width:100%">City</label><input id="askCity" name="city" type="text" required maxlength="80" placeholder="e.g. Hampi" style="flex:1 1 180px"></div>
+      <div class="row" style="margin-top:10px"><label class="small" for="askEmail" style="width:100%">Email, if you want to hear when it's ready (optional)</label><input id="askEmail" name="email" type="email" maxlength="120" placeholder="you@example.com" style="flex:1 1 180px"><button class="btn" type="submit">Ask</button></div>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+      <p class="msg" aria-live="polite"></p></form>
+    <p data-no-form class="it">Asking opens soon. Until then, <a class="tlink" href="maps.html">see the maps we're drawing</a>.</p>
+  </div>
+  <div><h2 style="font-size:28px;margin-bottom:10px">Questions</h2>
+    <details><summary>Is it really free?</summary><p>Yes. The PDFs are free. Printed and posted copies will cost money later.</p></details>
+    <details><summary>How up to date is a map?</summary><p>Each map shows when it was last checked. Maps marked "Draft" are still being checked, so confirm prices and times locally.</p></details>
+    <details><summary>Can I share a map?</summary><p>Yes. Send the page link to your travel buddy, or print two.</p></details>
+    <details><summary>Why English only?</summary><p>So every map reads the same for everyone. Place names are written the way you'll see them on signs in English.</p></details>
+    <details><summary>Where does the street data come from?</summary><p>From OpenStreetMap, built by volunteers. © OpenStreetMap contributors, ODbL.</p></details>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">
+<span>Lookabout · free paper maps for wandering</span>
+<nav aria-label="Footer"><a href="maps.html">All maps</a><a href="how.html">How it works</a><a href="how.html#ask">Ask for a city</a><span data-contact hidden></span></nav>
+<span class="it">Street data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL)</span>
+</div></footer>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/cities.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
