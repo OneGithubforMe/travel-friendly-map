@@ -28,7 +28,10 @@ const BASE = `http://localhost:${server.address().port}${PREFIX}`;
 
 const ctx = { window: {} };
 vm.runInNewContext(readFileSync(path.join(root, "assets/js/cities.js"), "utf8"), ctx);
-const { cities, comingSoon } = ctx.window.LOOKABOUT;
+const { cities } = ctx.window.LOOKABOUT;
+const readyCities = cities.filter(c => c.status === "ready");
+const soonCities = cities.filter(c => c.status !== "ready");
+const J = readyCities[0], S = soonCities[0];
 
 const browser = await chromium.launch();
 let passed = 0; const failures = [];
@@ -38,225 +41,304 @@ async function test(name, fn) {
 }
 const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
 
-/** Opens a page and collects script errors. Google Fonts may be unreachable in CI, so those are ignored. */
+/** Opens a page and collects script errors, failed requests and broken images. */
 async function open(urlPath, opts = {}) {
-  const context = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, colorScheme: opts.colorScheme || "light", reducedMotion: opts.reducedMotion || "no-preference", permissions: opts.permissions || [] });
+  const context = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, hasTouch: !!opts.touch, isMobile: !!opts.touch, permissions: opts.permissions || [] });
   if (opts.init) await context.addInitScript(opts.init);
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
-  page.on("console", m => { if (m.type() === "error" && !/fonts\.(googleapis|gstatic)|ERR_|Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   page.on("response", r => { if (r.status() >= 400 && r.url().startsWith(BASE) && !opts.allow404) errors.push(`${r.status()} ${r.url()}`); });
   if (opts.route) await opts.route(page);
   await page.goto(BASE + urlPath, { waitUntil: "load" });
   return { page, errors, close: () => context.close() };
 }
+const brokenImages = page => page.$$eval("img", imgs => imgs.filter(i => i.complete && i.naturalWidth === 0 && i.getAttribute("src")).map(i => i.getAttribute("src")));
 
-console.log("Pages at different widths, light and dark");
-const pagesToCheck = ["", "index.html", "about.html", ...cities.map(c => `city.html?c=${c.id}`), "city.html?c=nowhere", "city.html"];
-for (const w of [360, 390, 768, 1280]) {
-  for (const scheme of w === 390 ? ["light", "dark"] : ["light"]) {
-    await test(`all pages render without errors or sideways scroll at ${w}px (${scheme})`, async () => {
-      for (const p of pagesToCheck) {
-        const { page, errors, close } = await open(p, { viewport: { width: w, height: 800 }, colorScheme: scheme });
-        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-        const h1 = await page.locator("h1").count();
-        await close();
-        assert(!errors.length, `${p}: ${errors.join("; ")}`);
-        assert(over <= 0, `${p}: page scrolls sideways by ${over}px`);
-        assert(h1 === 1, `${p}: expected one <h1>, found ${h1}`);
-      }
-    });
-  }
+console.log("Every page, phone to desktop");
+const pagesToCheck = ["", "index.html", "maps.html", "how.html", "404.html", ...cities.map(c => `city.html?c=${c.id}`), "city.html?c=nowhere", "city.html"];
+for (const w of [320, 360, 390, 768, 1024, 1440]) {
+  await test(`all pages: no errors, no sideways scroll, one heading at ${w}px`, async () => {
+    for (const p of pagesToCheck) {
+      const { page, errors, close } = await open(p, { viewport: { width: w, height: 800 } });
+      await page.evaluate(() => Promise.all(Array.from(document.images).filter(i => !i.loading || i.loading !== "lazy").map(i => i.decode().catch(() => {}))));
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const h1 = await page.locator("h1").count();
+      const broken = await brokenImages(page);
+      await close();
+      assert(!errors.length, `${p}: ${errors.join("; ")}`);
+      assert(over <= 0, `${p}: page scrolls sideways by ${over}px`);
+      assert(h1 === 1, `${p}: expected one <h1>, found ${h1}`);
+      assert(!broken.length, `${p}: broken images ${broken.join(", ")}`);
+    }
+  });
 }
+await test("the header nav marks the current page", async () => {
+  for (const [p, n] of [["maps.html", "maps"], ["how.html", "how"]]) {
+    const { page, close } = await open(p);
+    const cur = await page.$$eval(".top nav a[aria-current]", as => as.map(a => a.dataset.n));
+    await close();
+    assert(cur.length === 1 && cur[0] === n, `${p}: current is ${cur}`);
+  }
+});
+await test("tap targets in the header and buttons are at least 34px tall on a phone", async () => {
+  const { page, close } = await open("index.html", { viewport: { width: 360, height: 740 }, touch: true });
+  const small = await page.$$eval(".top nav a, .btn, .flipbtn", els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 34).map(e => e.textContent.trim()));
+  await close();
+  assert(!small.length, `too small: ${small.join(", ")}`);
+});
 
-console.log("Home page");
-await test("shows a tile for every city and every coming-soon city", async () => {
+console.log("Home");
+await test("featured map flips between front and back", async () => {
   const { page, close } = await open("index.html");
-  const live = await page.locator("#tiles a.tile").count(), off = await page.locator("#tiles .tile.off").count();
+  const srcs = await page.$$eval("#featured img", is => is.map(i => i.getAttribute("src")));
+  await page.click("#featured .flipbtn");
+  const flipped = await page.$eval("#featured .flip", el => el.classList.contains("back"));
+  const label = await page.textContent("#featured .flipbtn");
   await close();
-  assert(live === cities.length && off === comingSoon.length, `got ${live} live and ${off} soon tiles`);
+  assert(srcs[0] === `maps/${J.id}/front.svg` && srcs[1] === `maps/${J.id}/back.svg`, `srcs ${srcs}`);
+  assert(flipped && /front/.test(label), "did not flip");
 });
-await test("hero map and gallery are drawn", async () => {
+await test("map cards: ready first, at most 6, link to their city page", async () => {
   const { page, close } = await open("index.html");
-  const hero = await page.locator("#sheet svg").count(), gal = await page.locator("#gal svg").count();
+  const ids = await page.$$eval("#homeCards .card", cs => cs.map(c => c.dataset.id));
+  const firstSoon = await page.$$eval("#homeCards .card", cs => cs.findIndex(c => c.classList.contains("soon")));
+  await page.click(`#homeCards .card[data-id="${J.id}"]`);
+  await page.waitForURL(u => u.search === `?c=${J.id}`);
   await close();
-  assert(hero === 1 && gal >= 1, `hero ${hero}, gallery ${gal}`);
+  assert(ids.length === Math.min(6, cities.length), `${ids.length} cards`);
+  assert(firstSoon === -1 || firstSoon >= readyCities.length, "a soon card comes before a ready one");
 });
-const searches = [
-  ["jaipur", "city.html?c=jaipur"], ["  JAIPUR  ", "city.html?c=jaipur"], ["jai", "city.html?c=jaipur"],
-  ["Lisboa", "city.html?c=lisbon"], ["benares", "city.html?c=varanasi"], ["goa", "city.html?c=goa"], ["north", "city.html?c=goa"],
-  ["rishikesh!", "city.html?c=rishikesh"]
+const findCases = [
+  [J.name, `city.html?c=${J.id}`],
+  [`  ${J.name.toUpperCase()}  `, `city.html?c=${J.id}`],
+  ["pink city", "city.html?c=jaipur"],
+  ["banaras", "city.html?c=varanasi"],
+  ["Lisboa", "city.html?c=lisbon"],
+  ["India", "maps.html?q=India"]
 ];
-for (const [q, want] of searches) {
-  await test(`search "${q}" opens ${want}`, async () => {
+for (const [q, want] of findCases) {
+  await test(`search "${q.trim()}" goes to ${want}`, async () => {
     const { page, close } = await open("index.html");
     await page.fill("#q", q); await page.press("#q", "Enter");
-    await page.waitForURL(u => u.href.includes(want), { timeout: 3000 });
+    await page.waitForURL(u => u.href.endsWith(want), { timeout: 5000 });
     await close();
   });
 }
-for (const [q, want] of [["", "Type a city"], ["   ", "Type a city"], ["udai", "being drawn"], ["Paris", "No map for"], ["<img src=x onerror=alert(1)>", "No map for"], ["x".repeat(200), "No map for"]]) {
-  await test(`search "${q.slice(0, 20)}" shows "${want}"`, async () => {
-    const { page, close } = await open("index.html");
-    await page.fill("#q", q); await page.click("#sf button");
-    const msg = await page.textContent("#sm"), injected = await page.locator("#sm img").count();
-    await close();
-    assert(msg.includes(want), `message was "${msg}"`);
-    assert(!injected, "search text was turned into HTML");
-  });
-}
-await test("unfold animation and its replay button are skipped with reduced motion", async () => {
-  const { page, close } = await open("index.html", { reducedMotion: "reduce" });
-  const hidden = await page.locator("#rp").isHidden();
+await test("search with a typo suggests the city", async () => {
+  const { page, close } = await open("index.html");
+  await page.fill("#q", "varansi"); await page.click("#find button");
+  const msg = await page.textContent("#findMsg");
   await close();
-  assert(hidden, "replay button still shown");
+  assert(/Did you mean Varanasi/.test(msg), msg);
 });
-await test("every link on the home and about pages works", async () => {
-  const seen = new Set();
-  for (const p of ["index.html", "about.html"]) {
-    const { page, close } = await open(p);
-    const hrefs = await page.$$eval("a[href]", as => as.map(a => a.href));
-    await close();
-    hrefs.filter(h => h.startsWith("http://localhost")).forEach(h => seen.add(h.split("#")[0]));
-  }
-  for (const h of seen) { const r = await fetch(h); assert(r.ok, `${h} → ${r.status}`); }
+await test("search for an unknown city says so and links to ask; empty search asks for a city", async () => {
+  const { page, close } = await open("index.html");
+  await page.fill("#q", "<b>Atlantis</b>"); await page.click("#find button");
+  const msg = await page.textContent("#findMsg"), bold = await page.locator("#findMsg b").count();
+  const ask = await page.getAttribute("#findMsg a", "href");
+  await page.fill("#q", "   "); await page.click("#find button");
+  const empty = await page.textContent("#findMsg");
+  await close();
+  assert(/No map for "<b>Atlantis<\/b>" yet/.test(msg) && bold === 0, `not escaped: ${msg}`);
+  assert(ask === "how.html#ask", "no ask link");
+  assert(/Type a city/.test(empty), empty);
 });
 
-console.log("City pages");
-for (const c of cities) {
-  await test(`${c.name}: title, map, places list and working PDF links`, async () => {
-    const { page, close } = await open(`city.html?c=${c.id}`);
-    const h1 = await page.textContent("h1"), svg = await page.locator("#zi svg").count(), places = await page.locator(".places li").count();
-    const hrefs = await page.$$eval("[data-dl]", as => as.map(a => a.href));
-    const title = await page.title();
-    await close();
-    assert(h1.trim() === c.name, `h1 is "${h1}"`);
-    assert(title.startsWith(c.name), `title is "${title}"`);
-    assert(svg === 1 && places === c.places.length, `svg ${svg}, places ${places}`);
-    assert(hrefs.length === 2, `found ${hrefs.length} download links`);
-    for (const h of hrefs) { const r = await fetch(h); assert(r.ok && r.headers.get("content-type") === "application/pdf", `${h} → ${r.status}`); }
-  });
-}
-for (const [q, want] of [["city.html?c=JAIPUR", "Jaipur"], ["city.html?c=%20lisbon%20", "Lisbon"], ["city.html#varanasi", "Varanasi"], ["city.html?c=lisboa", "Lisbon"]]) {
-  await test(`${q} still finds ${want}`, async () => {
-    const { page, close } = await open(q);
-    const h1 = await page.textContent("h1"); await close();
-    assert(h1.trim() === want, `h1 is "${h1}"`);
-  });
-}
-for (const q of ["city.html?c=paris", "city.html", "city.html?c=%3Cscript%3Ealert(1)%3C%2Fscript%3E"]) {
-  await test(`${q} shows a friendly not-found page`, async () => {
-    const { page, errors, close } = await open(q);
-    const h1 = await page.textContent("h1"), tiles = await page.locator(".tile").count(), scripts = await page.locator("main script").count();
-    await close();
-    assert(/don't have that map/.test(h1), `h1 is "${h1}"`);
-    assert(tiles === cities.length, "no city list offered");
-    assert(!scripts && !errors.length, "unsafe or broken");
-  });
-}
-await test("zoom buttons stop at the limits and keyboard zoom works", async () => {
-  const { page, close } = await open("city.html?c=jaipur");
-  assert(await page.isDisabled("#zm"), "zoom out should start disabled");
-  for (let i = 0; i < 6; i++) if (!(await page.isDisabled("#zp"))) await page.click("#zp");
-  const w = await page.$eval("#zi", el => el.style.width);
-  assert(w === "300%" && await page.isDisabled("#zp"), `max zoom width ${w}`);
-  await page.focus("#zb"); await page.keyboard.press("0");
-  assert(await page.$eval("#zi", el => el.style.width) === "100%", "0 should reset zoom");
-  await page.keyboard.press("+");
-  assert(await page.$eval("#zi", el => el.style.width) === "150%", "+ should zoom in");
+await test("coming-soon cards keep a small label, and are short rows on a phone", async () => {
+  const { page, close } = await open("index.html", { viewport: { width: 390, height: 844 } });
+  const h = await page.$eval("#homeCards .card.soon", c => c.getBoundingClientRect().height);
+  await close();
+  const d = await open("index.html");
+  const tag = await d.page.$eval("#homeCards .card.soon .tag", t => t.getBoundingClientRect().height);
+  await d.close();
+  assert(h < 170, `soon card is ${h}px tall on a phone`);
+  assert(tag < 32, `"Being drawn" tag is ${tag}px tall`);
+});
+
+console.log("All maps");
+await test("lists every city, grouped by country, with the right count", async () => {
+  const { page, close } = await open("maps.html");
+  const n = await page.locator("#catalogue .card").count();
+  const groups = await page.locator("#catalogue .country").count();
+  const count = await page.textContent("#mapsCount");
+  await close();
+  assert(n === cities.length, `${n} cards`);
+  assert(groups === new Set(cities.map(c => c.country)).size, `${groups} groups`);
+  assert(count.startsWith(`${readyCities.length} map`), count);
+});
+await test("country and status chips filter, and combine with search", async () => {
+  const { page, close } = await open("maps.html");
+  await page.click('#countryChips button[data-c="Nepal"]');
+  const nepal = await page.$$eval("#catalogue .card", cs => cs.map(c => c.dataset.id));
+  await page.click('#countryChips button[data-c="all"]');
+  await page.click('#statusChips button[data-s="ready"]');
+  const ready = await page.locator("#catalogue .card").count();
+  await page.click('#statusChips button[data-s="soon"]');
+  await page.fill("#mq", "raj");
+  const soonRaj = await page.$$eval("#catalogue .card", cs => cs.map(c => c.dataset.id).sort());
+  await close();
+  assert(nepal.join() === "kathmandu", `nepal: ${nepal}`);
+  assert(ready === readyCities.length, `ready: ${ready}`);
+  assert(soonRaj.join() === "pushkar,udaipur", `soon + raj: ${soonRaj}`);
+});
+await test("no match shows the empty box with a suggestion; ?q= pre-fills the search", async () => {
+  const { page, close } = await open("maps.html?q=goa");
+  const ids = await page.$$eval("#catalogue .card", cs => cs.map(c => c.dataset.id));
+  const val = await page.inputValue("#mq");
+  await page.fill("#mq", "kathmndu");
+  const none = await page.isVisible("#noMaps"), dym = await page.textContent("#didYouMean");
+  await page.fill("#mq", "zzzz");
+  const dym2 = await page.textContent("#didYouMean");
+  await close();
+  assert(ids.join() === "panjim" && val === "goa", `?q=goa gave ${ids}`);
+  assert(none && /Kathmandu/.test(dym), "no empty box or suggestion");
+  assert(dym2 === "", "suggested something for zzzz");
+});
+
+console.log("City page");
+await test(`${J.name}: title, facts, lists and both map sides`, async () => {
+  const { page, close } = await open(`city.html?c=${J.id}`);
+  const title = await page.title();
+  const eat = await page.locator(".eat li").count(), shop = await page.locator(".legend .num.p").count();
+  const rows = await page.locator("table.ga tbody tr").count();
+  await page.click('.tabs button[data-side="back"]');
+  const src = await page.getAttribute("#sideImg", "src"), side = await page.textContent("#sideText");
+  const pressed = await page.getAttribute('.tabs button[data-side="back"]', "aria-pressed");
+  await close();
+  assert(title === `${J.name} map · Lookabout`, title);
+  assert(eat === J.eat.length && shop === J.shop.length && rows === J.getting.length, `eat ${eat} shop ${shop} rows ${rows}`);
+  assert(src === `maps/${J.id}/back.svg` && side === J.sides.back && pressed === "true", `back tab: ${src}`);
+});
+await test("both PDF downloads exist and are PDFs", async () => {
+  const { page, close } = await open(`city.html?c=${J.id}`);
+  for (const href of await page.$$eval("[data-dl]", as => as.map(a => a.href))) {
+    const r = await page.request.get(href);
+    const body = await r.body();
+    assert(r.ok() && body.slice(0, 5).toString() === "%PDF-", `${href}: ${r.status()}`);
+  }
   await close();
 });
-await test("dragging the zoomed map with a mouse moves it", async () => {
-  const { page, close } = await open("city.html?c=jaipur");
-  await page.click("#zp"); await page.click("#zp");
-  const box = await page.locator("#zb").boundingBox();
+await test("zoom buttons, keys, drag and reset", async () => {
+  const { page, close } = await open(`city.html?c=${J.id}`);
+  const tf = () => page.$eval(".viewer .stage", s => s.style.transform);
+  await page.click('.zb[data-z="1"]'); await page.click('.zb[data-z="1"]');
+  const zin = await tf();
+  const box = await page.locator("#viewer").boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 - 150, box.y + box.height / 2 - 80, { steps: 5 }); await page.mouse.up();
-  const left = await page.$eval("#zb", el => el.scrollLeft);
+  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 + 40, { steps: 4 }); await page.mouse.up();
+  const dragged = await tf();
+  await page.mouse.move(box.x + 10, box.y + 10); // hover without a button must not move the map
+  const hovered = await tf();
+  await page.click('.zb[data-z="0"]');
+  const reset = await tf();
+  await page.focus("#viewer"); await page.keyboard.press("+");
+  const key = await tf();
+  await page.click('.zb[data-z="-1"]'); await page.click('.zb[data-z="-1"]'); await page.click('.zb[data-z="-1"]');
+  const out = await tf();
   await close();
-  assert(left > 0, "map did not move");
+  assert(/scale\(2\.56/.test(zin), `zoom in: ${zin}`);
+  assert(dragged !== zin && hovered === dragged, `drag: ${dragged} / hover: ${hovered}`);
+  assert(/translate\(0px, ?0px\) scale\(1\)/.test(reset), `reset: ${reset}`);
+  assert(/scale\(1\.6/.test(key), `key: ${key}`);
+  assert(/scale\(1\)/.test(out), `zoom never goes below 1: ${out}`);
 });
-await test("front/back tabs switch sides by click and arrow keys; cities without a back have no tabs", async () => {
-  const { page, close } = await open("city.html?c=jaipur");
-  await page.click("[data-side=b]");
-  assert((await page.getAttribute("#zi svg", "aria-label")).startsWith("Back"), "click did not show back");
-  await page.focus("[data-side=b]"); await page.keyboard.press("ArrowLeft");
-  assert(!(await page.getAttribute("#zi svg", "aria-label")).startsWith("Back"), "arrow key did not switch");
+await test("the map stays inside its frame when zoomed and dragged far", async () => {
+  const { page, close } = await open(`city.html?c=${J.id}`);
+  await page.click('.zb[data-z="1"]');
+  const box = await page.locator("#viewer").boundingBox();
+  await page.mouse.move(box.x + 20, box.y + 20); await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 5, box.y + box.height - 5, { steps: 5 }); await page.mouse.up();
+  const r = await page.evaluate(() => { const v = document.querySelector("#viewer").getBoundingClientRect(), i = document.querySelector("#sideImg").getBoundingClientRect(); const el = document.querySelector("#viewer"); return [i.left - v.left - el.clientLeft, i.top - v.top - el.clientTop]; });
   await close();
-  const v = await open("city.html?c=varanasi");
-  const tabs = await v.page.locator("[data-side]").count(); await v.close();
-  assert(tabs === 0, "Varanasi should have no tabs");
+  assert(r[0] <= 0.5 && r[1] <= 0.5, `gap at top-left: ${r}`);
 });
-await test("clicking download shows printing help", async () => {
-  const { page, close } = await open("city.html?c=jaipur");
-  const dl = page.waitForEvent("download");
-  await page.click("[data-dl=a3]");
-  const file = await dl;
-  const shown = await page.isVisible("#dln"), text = await page.textContent("#dlt");
+await test("plain mouse-wheel scrolls the page instead of zooming", async () => {
+  const { page, close } = await open(`city.html?c=${J.id}`, { viewport: { width: 1280, height: 700 } });
+  const box = await page.locator("#viewer").boundingBox();
+  await page.mouse.move(box.x + 100, box.y + 100);
+  await page.mouse.wheel(0, 300); await page.waitForTimeout(300);
+  const y = await page.evaluate(() => scrollY), tf = await page.$eval(".viewer .stage", s => s.style.transform);
   await close();
-  assert(file.suggestedFilename() === "lookabout-jaipur-a3.pdf", `file name ${file.suggestedFilename()}`);
-  assert(shown && /Jaipur/.test(text), "help note not shown");
+  assert(y > 0 && !/scale\((?!1\))/.test(tf), `scrollY ${y}, ${tf}`);
 });
-await test("ticked places are remembered after a reload", async () => {
-  const { page, close } = await open("city.html?c=lisbon");
-  await page.check("[data-tick='1']"); await page.reload();
-  const on = await page.isChecked("[data-tick='1']"), off = await page.isChecked("[data-tick='0']");
+await test("switching side resets the zoom", async () => {
+  const { page, close } = await open(`city.html?c=${J.id}`);
+  await page.click('.zb[data-z="1"]'); await page.click('.tabs button[data-side="back"]');
+  const tf = await page.$eval(".viewer .stage", s => s.style.transform);
   await close();
-  assert(on && !off, "tick was not remembered");
+  assert(/scale\(1\)/.test(tf), tf);
 });
-await test("page still works when storage is blocked", async () => {
-  const { page, errors, close } = await open("city.html?c=goa", { init: () => { Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); } });
-  await page.check("[data-tick='0']");
+await test("share copies the link when the phone share sheet isn't there", async () => {
+  const { page, close } = await open(`city.html?c=${J.id}`, { permissions: ["clipboard-read", "clipboard-write"], init: () => { delete Navigator.prototype.share; } });
+  await page.click("#shareBtn");
+  await page.waitForFunction(() => document.querySelector("#shareMsg").textContent.length > 0);
+  const msg = await page.textContent("#shareMsg"), clip = await page.evaluate(() => navigator.clipboard.readText());
   await close();
-  assert(!errors.length, errors.join("; "));
+  assert(/copied/.test(msg) && clip.endsWith(`city.html?c=${J.id}`), `${msg} / ${clip}`);
 });
-await test("copy link falls back to a text box when the clipboard is blocked", async () => {
-  const { page, close } = await open("city.html?c=jaipur", { init: () => { delete Navigator.prototype.share; Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("no")) } }); } });
-  await page.click("#share");
-  const val = await page.inputValue("#urlbox");
+await test(`a coming-soon city (${S.name}) shows "being drawn" and no downloads`, async () => {
+  const { page, close } = await open(`city.html?c=${S.id}`);
+  const h1 = await page.textContent("h1"), dl = await page.locator("[data-dl]").count(), ask = await page.locator('a[href="how.html#ask"]').count();
   await close();
-  assert(val.includes("city.html?c=jaipur"), `box shows "${val}"`);
+  assert(h1 === S.name && dl === 0 && ask > 0, `${h1} dl ${dl}`);
 });
-await test("forms are hidden when no form service is set up", async () => {
-  const { page, close } = await open("city.html?c=jaipur");
-  await page.click("[data-dl=a3]");
-  const nf = await page.isVisible("#nf"); await close();
-  const a = await open("about.html");
-  const rq = await a.page.isVisible("#rq"), alt = await a.page.isVisible("[data-no-form]"); await a.close();
-  assert(!nf && !rq && alt, `notify ${nf}, ask ${rq}, fallback ${alt}`);
+for (const [q, want] of [[`?c=${J.id.toUpperCase()}`, J.name], [`?c=%20${J.id}%20`, J.name], [`?c=${J.id}#back`, J.name], ["?c=jaipr", "We don't have that map yet."], ["?c=", "We don't have that map yet."], ["?c=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E", "We don't have that map yet."]]) {
+  await test(`city.html${q} shows "${want}"`, async () => {
+    const { page, errors, close } = await open(`city.html${q}`);
+    const h1 = await page.textContent("h1"), lead = await page.textContent("#cityRoot"), imgs = await page.locator("#cityRoot img").count();
+    await close();
+    assert(h1 === want, h1);
+    assert(!errors.length, errors.join("; "));
+    if (q === "?c=jaipr") assert(/Did you mean Jaipur/.test(lead), "no suggestion for jaipr");
+    if (q.includes("onerror")) assert(imgs === 0, "query text became HTML");
+  });
+}
+
+console.log("How it works and forms");
+await test("ask form is hidden until a form address is set", async () => {
+  const { page, close } = await open("how.html");
+  const form = await page.isVisible("#askForm"), note = await page.isVisible("[data-no-form]");
+  await close();
+  assert(!form && note, `form ${form} note ${note}`);
 });
-await test("forms validate and handle success and failure when a form service is set", async () => {
-  let posts = [], fail = false;
-  const route = async page => page.route("https://forms.example/**", r => { posts.push(r.request().postDataJSON()); return fail ? r.fulfill({ status: 500, body: "{}" }) : r.fulfill({ status: 200, contentType: "application/json", body: "{}" }); });
-  const init = () => { Object.defineProperty(window, "LOOKABOUT_CONFIG", { configurable: true, set(v) { Object.defineProperty(window, "LOOKABOUT_CONFIG", { value: { ...v, formEndpoint: "https://forms.example/f" } }); }, get() { return undefined; } }); };
-  const { page, close } = await open("city.html?c=jaipur", { route, init });
-  await page.click("[data-dl=a3]");
-  await page.fill("#ne", "not-an-email"); await page.click("#nf button");
-  assert(/off/.test(await page.textContent("#nm")) && !posts.length, "bad email was accepted");
-  await page.fill("#ne", "me@example.com"); await page.click("#nf button");
-  await page.waitForFunction(() => /Lovely/.test(document.querySelector("#nm").textContent));
-  assert(posts[0] && posts[0].email === "me@example.com" && posts[0].city === "jaipur", "wrong data sent");
+const withConfig = cfg => async page => page.route("**/assets/js/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.LOOKABOUT_CONFIG=${JSON.stringify(cfg)};` }));
+await test("ask form sends, thanks, clears; shows an error when sending fails", async () => {
+  let sent = null, fail = false;
+  const { page, close } = await open("how.html", { route: async p => {
+    await withConfig({ formEndpoint: "https://forms.example/f/x", contactEmail: "hi@example.com" })(p);
+    await p.route("https://forms.example/**", r => { sent = r.request().postDataJSON(); return fail ? r.fulfill({ status: 500, body: "" }) : r.fulfill({ status: 200, body: "{}" }); });
+  } });
+  await page.fill("#askCity", "Hampi"); await page.fill("#askEmail", "a@b.co"); await page.click("#askForm button");
+  await page.waitForFunction(() => /Thanks/.test(document.querySelector("#askForm .msg").textContent));
+  const cleared = await page.inputValue("#askCity");
   fail = true;
-  await page.fill("#ne", "me@example.com"); await page.click("#nf button");
-  await page.waitForFunction(() => /didn't go through/.test(document.querySelector("#nm").textContent));
+  await page.fill("#askCity", "Pai"); await page.click("#askForm button");
+  await page.waitForFunction(() => /didn't go through/.test(document.querySelector("#askForm .msg").textContent));
+  const kept = await page.inputValue("#askCity");
+  const contact = await page.textContent("[data-contact]");
   await close();
-  const a = await open("about.html", { route, init });
-  await a.page.fill("#rc", "jaipur"); await a.page.click("#rq button");
-  assert(/already have/.test(await a.page.textContent("#rm")), "existing city not recognised");
-  await a.close();
+  assert(sent && sent.city === "Pai" && sent.type === "ask-city", JSON.stringify(sent));
+  assert(cleared === "" && kept === "Pai", "form did not clear on success or kept on failure");
+  assert(/hi@example\.com/.test(contact), "contact email not shown");
+});
+await test("the old about page sends people to how it works", async () => {
+  const { page, close } = await open("about.html");
+  await page.waitForURL(u => u.pathname.endsWith("how.html"));
+  await close();
 });
 
 console.log("Not-found page");
-await test("an unknown address shows the 404 page with styles and a working home link", async () => {
+await test("an unknown deep address shows the 404 page with styles and working links", async () => {
   const { page, close } = await open("some/deep/missing/page", { allow404: true });
   const h1 = await page.textContent("h1");
-  const bg = await page.$eval("header.top", el => getComputedStyle(el).position);
-  await page.click("#homelink");
-  await page.waitForURL(u => u.pathname === PREFIX + "index.html");
+  const pos = await page.$eval("header.top", el => getComputedStyle(el).position);
+  await page.click("main .btn");
+  await page.waitForURL(u => u.pathname === PREFIX + "maps.html");
   await close();
-  assert(/wandered off/.test(h1), `h1 is "${h1}"`);
-  assert(bg === "sticky", "styles did not load on the 404 page");
+  assert(/isn't on the map/.test(h1), `h1 is "${h1}"`);
+  assert(pos === "sticky", "styles did not load on the 404 page");
 });
 
 await browser.close(); server.close();

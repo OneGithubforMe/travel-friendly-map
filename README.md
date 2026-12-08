@@ -7,27 +7,28 @@ This is a static website (plain HTML, CSS and JavaScript, no build step) made fo
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Home: unfolding map, why paper, the story, city list, printing help |
-| `city.html?c=<id>` | One page per city, drawn from the city data |
-| `about.html`, `404.html` | About and questions; page shown for unknown addresses |
-| `assets/js/cities.js` | **All city content.** Edit this to add or change a city |
-| `assets/js/maps.js` | Draws the map sides (front and optional back) as SVG |
-| `assets/js/site.js` | Page behaviour: search, zoom, front/back, downloads, forms |
+| `index.html` | Home: the map that flips, city search, map cards, why paper, the story, printing help |
+| `maps.html` | All maps, grouped by country, with search and country / ready / coming-soon filters |
+| `city.html?c=<id>` | One page per city, built from the city data: map viewer, downloads, food, shops, tips |
+| `how.html` | How it works, printing without a printer, folding, ask for a city, questions |
+| `404.html` | Shown for unknown addresses. `about.html` forwards old links to `how.html` |
+| `assets/js/cities.js` | **All city content.** One entry per city |
+| `assets/js/site.js` | Page behaviour: search (with typo suggestions), filters, flip, zoom, downloads, share, forms |
 | `assets/js/config.js` | Optional settings: form service, contact email, analytics |
-| `assets/js/files.js` | Generated list of the PDFs (do not edit by hand) |
-| `maps/` | Printable PDFs: `<id>-a3.pdf` (A3 landscape, front and back) and `<id>-a4.pdf` (A4 halves to tape) |
-| `tools/` | `make-pdfs.mjs` and `print.html`, which turn the map drawings into PDFs |
-| `tests/` | Data checks and browser tests |
+| `maps/<id>/` | `front.svg` and `back.svg` (the drawings, A3 landscape 1414×1000) and the PDFs `<id>-a3.pdf`, `<id>-a4.pdf` |
+| `tools/make-pdfs.mjs` | Makes the PDFs from the drawings: A3 (2 pages) and A4 (4 halves that overlap, to tape) |
+| `tests/` | Data checks and browser tests at phone and desktop widths |
 
-## Add or change a city
+## Add a city
 
-1. Copy a city in `assets/js/cities.js` and change its `id`, name, colour, places and notes.
-   The comment at the top of the file explains the map coordinates and icons.
-2. Run `npm test`. The data check tells you if a label runs off the sheet or covers another label.
-3. Run `npm run pdfs` to rebuild the printable PDFs, then commit everything, `maps/` included.
+1. Add an entry to `assets/js/cities.js` with `status: "soon"`. It shows straight away as "Being drawn".
+2. When the map is drawn, save it as `maps/<id>/front.svg` and `maps/<id>/back.svg`, fill in the lists
+   (copy Jaipur's entry), and set `status: "ready"`.
+3. Run `npm run pdfs`, then `npm test`. The data check catches missing files, out-of-date PDFs,
+   wrong numbering and any non-English text.
 
-All city content is marked `"status": "draft"`, which shows a "Beta map" note on the city page.
-Change it to `"checked"` once the places, prices and phrases have been verified on real sources.
+`checked: "draft"` shows a "Draft: check prices locally" tag. Set it to the month, like `"2027-01"`, once the
+places, prices and times are verified. Site rule: English only, on the maps and the website.
 
 ## Run it locally
 
@@ -46,6 +47,6 @@ If the repository is renamed, update `REPO` in `404.html`.
 
 ## Optional settings (`assets/js/config.js`)
 
-- `formEndpoint`: a form service URL (for example Formspree) for "notify me" and "ask for a city". Empty hides the forms.
+- `formEndpoint`: a form service URL (for example Formspree) for "ask for a city". Empty hides the form.
 - `contactEmail`: shown in the footer for reporting mistakes. Empty hides it.
 - `goatcounterCode`: counts page views and map downloads with GoatCounter, without cookies. Empty means no analytics.
