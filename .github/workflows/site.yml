@@ -16,18 +16,19 @@ permissions:
 
 concurrency:
   group: site-${{ github.ref }}
-  cancel-in-progress: true
+  # a newer push to a pull request replaces its old run; a publish of main is never cut off half-way
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
-      - run: npm install --no-audit --no-fund
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Make PDFs, pictures and city pages
         run: npm run build
@@ -41,7 +42,7 @@ jobs:
           tar --exclude=./_site --exclude=./node_modules --exclude=./.git --exclude=./.github \
               --exclude=./tests --exclude=./tools --exclude=./test-results -cf - . | tar -xf - -C _site
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.SITE_URL != ''
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -57,4 +58,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -25,7 +25,7 @@
   /** "3.2 MB" for a city's PDF, when assets/js/builds.js is on the page. */
   const pdfSize = (c, size) => { const kb = (BUILDS[c.id] || {})[size]; return kb ? (kb >= 1000 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`) : ""; };
   // ready maps have their own page (made by tools/make-pages.mjs) so shared links get a proper preview
-  const cityUrl = c => ready(c) ? `maps/${encodeURIComponent(c.id)}/` : `city.html?c=${encodeURIComponent(c.id)}`;
+  const cityUrl = c => ready(c) ? `maps/${encodeURIComponent(c.id)}/${location.protocol === "file:" ? "index.html" : ""}` : `city.html?c=${encodeURIComponent(c.id)}`; // a file opened from disk has no folder index
   const initials = name => name.replace(/\(.*?\)/g, "").trim().slice(0, 3).toUpperCase();
   /** Ready cities first, then by name. */
   const sorted = list => list.slice().sort((a, b) => (ready(b) - ready(a)) || a.name.localeCompare(b.name));

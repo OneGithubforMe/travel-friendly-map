@@ -43,6 +43,10 @@ for (const c of cities) {
   ].filter(Boolean).join("\n");
   html = set(html, /<meta property="og:type" content="website">/, `<meta property="og:type" content="website">\n${extra}`, "og:type");
   html = set(html, /<body data-page="city">/, `<body data-page="city" data-city="${esc(c.id)}">`, "body tag");
+  // without JavaScript, still give the name and the downloads
+  html = set(html, /<noscript>[\s\S]*?<\/noscript>/, `<noscript><section class="band"><div class="wrap"><h1>${esc(c.name)}</h1><p class="it" style="font-size:20px;margin:8px 0 18px">${esc(c.tagline)}</p>
+<div class="row"><a class="btn" href="${rel}${c.id}-a3.pdf">Download A3 PDF</a><a class="btn ghost" href="${rel}${c.id}-a4.pdf">Download A4 PDF</a></div>
+<p style="margin-top:18px"><img src="${rel}front.svg" alt="Front of the ${esc(c.name)} map" width="1414" height="1000" style="width:100%;height:auto"></p></div></section></noscript>`, "noscript");
   // with <base>, "#main" would point at the home page
   html = set(html, /<a class="skip" href="#main">/, `<a class="skip" href="${rel}#main">`, "skip link");
   writeFileSync(path.join(root, rel, "index.html"), html);

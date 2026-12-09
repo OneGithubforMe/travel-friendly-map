@@ -43,7 +43,7 @@ const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
 
 /** Opens a page and collects script errors, failed requests and broken images. */
 async function open(urlPath, opts = {}) {
-  const context = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, hasTouch: !!opts.touch, isMobile: !!opts.touch, permissions: opts.permissions || [] });
+  const context = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, hasTouch: !!opts.touch, isMobile: !!opts.touch, permissions: opts.permissions || [], javaScriptEnabled: opts.noJs ? false : true });
   if (opts.init) await context.addInitScript(opts.init);
   const page = await context.newPage();
   const errors = [];
@@ -410,6 +410,35 @@ await test("an unknown deep address shows the 404 page with styles and working l
   await close();
   assert(/isn't on the map/.test(h1), `h1 is "${h1}"`);
   assert(pos === "sticky", "styles did not load on the 404 page");
+});
+
+const typed = [["jaipur", J0 => "Jaipur"], ["maps/JAIPUR/", () => "Jaipur"], ["city/varanasi", () => "Varanasi"], ["maps/jaipr/", () => "We don't have that map yet."]];
+for (const [path, want] of typed) {
+  await test(`typing /${path} goes to the city page ("${want()}")`, async () => {
+    const { page, close } = await open(path, { allow404: true });
+    await page.waitForURL(u => u.pathname.endsWith("/city.html"));
+    await page.waitForSelector("#cityRoot h1");
+    const h1 = await page.textContent("#cityRoot h1"), dym = await page.textContent("#cityRoot").then(t => /Did you mean/.test(t));
+    await close();
+    assert(h1 === want(), `h1 is "${h1}"`);
+    if (/jaipr/.test(path)) assert(dym, "no suggestion for a typo");
+  });
+}
+await test("a missing file inside a map folder still shows the 404 page", async () => {
+  const { page, close } = await open(`maps/${J.id}/nothing.png`, { allow404: true });
+  const h1 = await page.textContent("h1");
+  await close();
+  assert(/isn't on the map/.test(h1), `h1 is "${h1}"`);
+});
+
+console.log("Without JavaScript");
+await test("a city's own page still gives its name, picture and downloads", async () => {
+  const { page, close } = await open(`maps/${J.id}/`, { noJs: true });
+  const h1 = await page.textContent("noscript h1").catch(() => ""), hrefs = await page.$$eval("noscript a.btn", as => as.map(a => a.href));
+  const pdf = hrefs.length ? await page.request.get(hrefs[0]) : null;
+  await close();
+  assert(h1 === J.name, `h1 "${h1}"`);
+  assert(hrefs.length === 2 && pdf && pdf.ok() && hrefs[0].endsWith(`/maps/${J.id}/${J.id}-a3.pdf`), `downloads ${hrefs}`);
 });
 
 await browser.close(); server.close();
