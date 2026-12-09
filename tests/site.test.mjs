@@ -333,6 +333,42 @@ await test("picture map: painted cities show it with names inside the picture an
     assert(!errors.length, `${c.id}: ${errors.join("; ")}`);
   }
 });
+await test("picture map names don't sit on each other or on another place's dot, on a phone or a desktop", async () => {
+  const pctx = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), pctx);
+  for (const id of Object.keys(pctx.window.LOOKABOUT_PICTURES)) for (const w of [360, 1280]) {
+    const { page, close } = await open(`maps/${id}/`, { viewport: { width: w, height: 900 } });
+    await page.waitForSelector("#picBox .plab");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const bad = await page.$eval("#picBox", box => {
+      const labs = Array.from(box.querySelectorAll(".plab:not(.water)")).map(l => ({ t: l.textContent, r: l.getBoundingClientRect() }));
+      const dots = Array.from(box.querySelectorAll(".pdot")).map(d => d.getBoundingClientRect());
+      const cut = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      const out = [];
+      labs.forEach((a, i) => labs.slice(i + 1).forEach(b => { if (cut(a.r, b.r) > 4) out.push(`${a.t} / ${b.t}`); }));
+      labs.forEach((a, i) => dots.forEach((d, j) => { if (i !== j && cut(a.r, d) > 2) out.push(`${a.t} covers dot ${labs[j].t}`); }));
+      return out;
+    });
+    await close();
+    assert(!bad.length, `${id} at ${w}px: ${bad.join("; ")}`);
+  }
+});
+await test("picture map vote: counted once per city, and remembered on the next visit", async () => {
+  const id = Object.keys((() => { const x = { window: {} }; vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), x); return x.window.LOOKABOUT_PICTURES; })())[0];
+  const init = () => { window.__counted = []; window.goatcounter = { count: o => window.__counted.push(o.path) }; };
+  const { page, close } = await open(`maps/${id}/`, { init });
+  await page.click('[data-vote="picture"]');
+  await page.click('[data-vote="picture"]');
+  await page.click('[data-vote="paper"]');
+  const counted = await page.evaluate(() => window.__counted.filter(p => p.startsWith("vote-")));
+  await page.reload({ waitUntil: "load" });
+  const pressed = await page.$eval('[data-vote="paper"]', b => b.getAttribute("aria-pressed"));
+  const msg = await page.textContent("#voteMsg");
+  await close();
+  assert(counted.length === 1 && counted[0] === `vote-${id}-picture`, `counted ${counted}`);
+  assert(pressed === "true" && /Thanks/.test(msg), `after reload: pressed ${pressed}, "${msg}"`);
+});
 await test("the check tag says how far a city's facts were checked", async () => {
   const want = c => c.checked === "draft" ? /^Draft/ : /^online /.test(c.checked) ? /^Checked online, [A-Z][a-z]{2} \d{4}$/ : /^Checked [A-Z][a-z]{2} \d{4}$/;
   for (const c of [readyCities.find(c => c.checked === "draft"), readyCities.find(c => /^online /.test(c.checked || ""))].filter(Boolean)) {

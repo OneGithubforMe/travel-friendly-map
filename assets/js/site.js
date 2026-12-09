@@ -27,9 +27,10 @@
   const pdfSize = fileSize;
   /** Painted picture map (maps/<id>/picture.jpg, no text in it) and its names, from assets/js/pictures.js. */
   const PICTURES = window.LOOKABOUT_PICTURES || {};
-  const picture = c => `maps/${c.id}/picture.jpg`;
+  const picVer = c => (BUILDS[c.id] || {}).pic ? `?v=${BUILDS[c.id].pic}` : "";
+  const picture = c => `maps/${c.id}/picture.jpg${picVer(c)}`;
   /** The picture with its names written on, made by tools/make-pictures.mjs: a JPG and an A3 poster PDF. */
-  const picFile = (c, ext) => `maps/${c.id}/${c.id}-picture${ext === "pdf" ? "-a3.pdf" : ".jpg"}`;
+  const picFile = (c, ext) => `maps/${c.id}/${c.id}-picture${ext === "pdf" ? "-a3.pdf" : ".jpg"}${picVer(c)}`;
   // ready maps have their own page (made by tools/make-pages.mjs) so shared links get a proper preview
   const cityUrl = c => ready(c) ? `maps/${encodeURIComponent(c.id)}/${location.protocol === "file:" ? "index.html" : ""}` : `city.html?c=${encodeURIComponent(c.id)}`; // a file opened from disk has no folder index
   const initials = name => name.replace(/\(.*?\)/g, "").trim().slice(0, 3).toUpperCase();
@@ -401,10 +402,15 @@ ${eat.length ? `<section class="band"><div class="wrap">
       window.LookaboutPicture.watch($("#picBox"), { labels: pic });
       // the city's own page has <base href> at the site root, so a plain #picture link would leave the page
       $("#picTag").addEventListener("click", e => { e.preventDefault(); $("#picture").scrollIntoView({ behavior: "smooth" }); });
+      // one vote per city for each browser: clicking again, or changing your mind, is not counted twice
+      const voteKey = `lookabout-vote-${c.id}`;
+      const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+      const showVote = v => { $$("[data-vote]", root).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.vote === v))); if (v) $("#voteMsg").textContent = "Thanks! Noted."; };
+      showVote(store(voteKey));
       $$("[data-vote]", root).forEach(b => b.addEventListener("click", () => {
-        track(`vote-${c.id}-${b.dataset.vote}`);
-        $$("[data-vote]", root).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-        $("#voteMsg").textContent = "Thanks! Noted.";
+        if (!store(voteKey)) track(`vote-${c.id}-${b.dataset.vote}`);
+        store(voteKey, b.dataset.vote);
+        showVote(b.dataset.vote);
       }));
     }
     const shareBtn = $("#shareBtn"), shareMsg = $("#shareMsg");

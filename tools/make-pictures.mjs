@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ctx = { window: {} };
@@ -68,7 +69,8 @@ for (const [id, labels] of Object.entries(pictures)) {
   const pdf = path.join(root, `maps/${id}/${id}-picture-a3.pdf`);
   await p.pdf({ path: pdf, width: "420mm", height: "297mm", printBackground: true, pageRanges: "1" });
   await p.close();
-  builds[id] = { ...(builds[id] || {}), picJpg: Math.round(statSync(jpg).size / 1024), picA3: Math.round(statSync(pdf).size / 1024) };
+  // pic: short SHA-1 of the painting, added to its address on the page so a repainted city is never shown from an old cache
+  builds[id] = { ...(builds[id] || {}), pic: createHash("sha1").update(readFileSync(path.join(root, imgFile))).digest("hex").slice(0, 10), picJpg: Math.round(statSync(jpg).size / 1024), picA3: Math.round(statSync(pdf).size / 1024) };
   console.log(`${id} picture: jpg ${builds[id].picJpg} KB, A3 ${builds[id].picA3} KB`);
   n++;
 }

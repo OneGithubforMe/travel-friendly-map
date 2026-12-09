@@ -8,26 +8,38 @@
   let ctx;
   const width = (t, px) => { ctx = ctx || document.createElement("canvas").getContext("2d"); ctx.font = `${px}px ${FONT}`; return ctx.measureText(t).width; };
 
-  // Places each name beside its spot, trying below, above, right and left, so names never overlap.
+  // Places each name beside its spot, trying below, above, right and left. Names keep clear of each other,
+  // of the water names and of every place's dot; when no spot is free, the one that covers least is used.
   function layout(labels, W, H) {
-    const size = Math.max(9, W * 0.0175), wsize = size * 1.25, placed = [], out = [];
-    const hit = r => placed.some(q => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
+    const size = Math.max(9, W * 0.0175), wsize = size * 1.25, out = [];
+    const area = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    const places = labels.filter(l => l.k !== "w"), r0 = size * 0.4;
+    // every dot is taken first, so no name covers another place's spot
+    const placed = places.map(l => ({ x: l.x / 100 * W - r0, y: l.y / 100 * H - r0, w: 2 * r0, h: 2 * r0 }));
     for (const l of labels.filter(l => l.k === "w")) {
-      const px = l.x / 100 * W, py = l.y / 100 * H, w = width(l.t, wsize) * 1.35;
+      const px = l.x / 100 * W, py = l.y / 100 * H, w = width(l.t, wsize) * 1.35, h = wsize * 1.15;
+      const a = (l.rot || 0) * Math.PI / 180, bw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), bh = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
+      // a tilted name is kept clear along its own slant: a few small boxes instead of one big one
+      const n = Math.max(1, Math.round(bw / h));
+      for (let i = 0; i < n; i++) { const f = (i + 0.5) / n - 0.5; placed.push({ x: px + f * w * Math.cos(a) - h / 2, y: py + f * w * Math.sin(a) - h / 2, w: h, h }); }
       out.push({ ...l, px, py, size: wsize, anchor: "c" });
     }
-    for (const l of labels.filter(l => l.k !== "w")) {
+    // names close to an edge have the fewest free spots, so they choose first
+    const edge = l => Math.min(l.x, 100 - l.x, l.y, 100 - l.y);
+    for (const l of places.slice().sort((a, b) => edge(a) - edge(b))) {
       const px = l.x / 100 * W, py = l.y / 100 * H, w = width(l.t, size) + 6, h = size * 1.15, g = size * 0.5;
-      const tries = [[px - w / 2, py + g], [px - w / 2, py - g - h], [px + g, py - h / 2], [px - g - w, py - h / 2], [px - w / 2, py + g + h], [px - w / 2, py - 2 * g - 2 * h]];
-      let r = null;
-      for (const [x, y] of tries) {
-        const c = { x, y, w, h };
-        if (x < 2 || y < 2 || x + w > W - 2 || y + h > H - 2 || hit(c)) continue;
-        r = c; break;
+      const tries = [[px - w / 2, py + g], [px - w / 2, py - g - h], [px + g, py - h / 2], [px - g - w, py - h / 2], [px + g * 0.6, py + g * 0.3], [px - g * 0.6 - w, py + g * 0.3], [px + g * 0.6, py - g * 0.3 - h], [px - g * 0.6 - w, py - g * 0.3 - h],
+        [px - w / 2, py + g + h], [px - w / 2, py - 2 * g - 2 * h]];
+      const own = { x: px - r0, y: py - r0, w: 2 * r0, h: 2 * r0 };
+      let best = null, bestCost = Infinity;
+      for (const [x0, y0] of tries) {
+        const c = { x: Math.min(Math.max(2, x0), W - w - 2), y: Math.min(Math.max(2, y0), H - h - 2), w, h };
+        const cost = placed.reduce((t, q) => t + area(c, q), 0) - area(c, own) + (c.x !== x0 || c.y !== y0 ? 1 : 0);
+        if (cost < bestCost) { best = c; bestCost = cost; }
+        if (cost <= 0) break;
       }
-      if (!r) r = { x: Math.min(Math.max(2, px - w / 2), W - w - 2), y: Math.min(py + g, H - h - 2), w, h };
-      placed.push(r);
-      out.push({ ...l, px: r.x + 3, py: r.y, size, anchor: "l", dot: [px, py] });
+      placed.push(best);
+      out.push({ ...l, px: best.x + 3, py: best.y, size, anchor: "l", dot: [px, py] });
     }
     return out;
   }
