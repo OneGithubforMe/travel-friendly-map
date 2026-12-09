@@ -35,6 +35,20 @@
 </div></section>
 <hr class="rule">
 
+<section class="band" id="steps"><div class="wrap">
+  <p class="caps">How it works</p>
+  <h2 style="margin-bottom:26px">Three steps to a day without your phone.</h2>
+  <ol class="trio">
+    <li><figure class="ill"><img src="assets/img/ill/phone.jpg" alt="A traveller at a cafe table saves a map PDF on their phone" width="1000" height="666" loading="lazy"></figure>
+      <span class="num">1</span><div><b>Pick your city</b><small>Download the free PDF. No app, no sign-up.</small></div></li>
+    <li><figure class="ill"><img src="assets/img/ill/hostel.jpg" alt="A hostel receptionist hands a freshly printed map to a backpacker" width="1000" height="666" loading="lazy"></figure>
+      <span class="num">2</span><div><b>Print it on the way</b><small>Any hostel desk or copy shop. One sheet, both sides.</small></div></li>
+    <li><figure class="ill"><img src="assets/img/ill/lane.jpg" alt="A backpacker in an old-city lane holds an open paper map and looks up at the buildings" width="1000" height="666" loading="lazy"></figure>
+      <span class="num">3</span><div><b>Fold it and wander</b><small>Phone in your pocket, eyes on the city.</small></div></li>
+  </ol>
+</div></section>
+<hr class="rule">
+
 <section class="band" id="maps"><div class="wrap">
   <div class="head"><div><p class="caps">The maps</p><h2>Ready to print</h2></div><a class="tlink" href="maps.html" id="allMapsLink">See all maps →</a></div>
   <div class="cards" id="homeCards"></div>
@@ -45,6 +59,7 @@
     <p class="caps">Why paper, when you have a phone?</p>
     <h2 style="margin-bottom:18px">Because you look up, not down.</h2>
     <p class="it" style="font-size:19px">Google Maps tells you where to turn. A Lookabout map tells you where to wander, what's worth it, and what the locals eat.</p>
+    <figure class="ill tilt" style="margin-top:24px"><img src="assets/img/ill/chai.jpg" alt="A traveller at a roadside chai stall writes notes on a paper map" width="1000" height="666" loading="lazy"></figure>
   </div>
   <ol class="legend box">
     <li><span class="num">1</span><div><b>No battery, no signal, no roaming</b><small>Works in the lanes where your phone gives up.</small></div></li>
@@ -55,24 +70,47 @@
   </ol>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="inside"><div class="wrap">
   <p class="caps">What's on every map</p>
-  <h2 style="margin-bottom:26px">One sheet. Two sides. Everything for a day on foot.</h2>
-  <div class="grid2">
-    <div class="box"><h3>Front · the whole centre</h3><p class="it" style="margin:4px 0 16px">For finding your way</p>
-      <ul class="legend">
-        <li><span class="num">✓</span><div><b>Every street and market, named</b><small>Old walls, gates, parks, water and transit lines.</small></div></li>
-        <li><span class="num">✓</span><div><b>Landmarks drawn in red</b><small>So you spot them from across the square.</small></div></li>
-        <li><span class="num">✓</span><div><b>Neighbourhoods with one line each</b><small>What the area is like, before you walk in.</small></div></li>
-        <li><span class="num">✓</span><div><b>Getting around table</b><small>Bus, metro or taxi, rough times, and arrows to day trips.</small></div></li>
-      </ul></div>
-    <div class="box"><h3>Back · the close-up</h3><p class="it" style="margin:4px 0 16px">For eating, shopping and staying safe</p>
-      <ul class="legend">
-        <li><span class="num o">1</span><div><b>Numbered places to eat</b><small>Price, day or night, and veg marked.</small></div></li>
-        <li><span class="num p">A</span><div><b>Lettered shopping streets</b><small>What each market is good for.</small></div></li>
-        <li><span class="num">i</span><div><b>Tips and a "Where I'm staying" box</b><small>Write your address once, show it to any driver.</small></div></li>
-        <li><span class="num" style="background:#c0392b">+</span><div><b>Help</b><small>Emergency numbers, hospitals and pharmacies.</small></div></li>
-      </ul></div>
+  <h2 style="margin-bottom:10px">One sheet. Two sides. Everything for a day on foot.</h2>
+  <p class="it" style="margin-bottom:26px">This is the real Jaipur map. Tap a number to see what it is.</p>
+  <div class="anno-row">
+    <figure class="anno" data-anno>
+      <div class="pic"><img src="maps/jaipur/front.svg" alt="Front of the Jaipur map: the whole centre" width="1414" height="1000" loading="lazy">
+        <button type="button" class="pin" style="left:71%;top:34.5%" data-p="f1" aria-label="1: Landmarks drawn in red">1</button>
+        <button type="button" class="pin" style="left:33%;top:20%" data-p="f2" aria-label="2: Every street and market, named">2</button>
+        <button type="button" class="pin" style="left:74.4%;top:56.6%" data-p="f3" aria-label="3: Neighbourhoods with one line each">3</button>
+        <button type="button" class="pin" style="left:56.6%;top:74%" data-p="f4" aria-label="4: Getting around table">4</button>
+        <button type="button" class="pin" style="left:77%;top:5%" data-p="f5" aria-label="5: Arrows to day trips">5</button>
+      </div>
+      <figcaption><h3>Front · the whole centre</h3><p class="it">For finding your way</p>
+        <ul class="legend">
+          <li data-p="f1"><span class="num r">1</span><div><b>Landmarks drawn in red</b><small>So you spot them from across the square.</small></div></li>
+          <li data-p="f2"><span class="num r">2</span><div><b>Every street and market, named</b><small>Old walls, gates, parks, water and the metro line.</small></div></li>
+          <li data-p="f3"><span class="num r">3</span><div><b>Neighbourhoods with one line each</b><small>What the area is like, before you walk in.</small></div></li>
+          <li data-p="f4"><span class="num r">4</span><div><b>Getting around</b><small>Bus, metro or taxi, with rough times.</small></div></li>
+          <li data-p="f5"><span class="num r">5</span><div><b>Arrows to day trips</b><small>Forts and temples just off the sheet, with distances.</small></div></li>
+        </ul></figcaption>
+    </figure>
+    <figure class="anno" data-anno>
+      <div class="pic"><img src="maps/jaipur/back.svg" alt="Back of the Jaipur map: the old city close-up" width="1414" height="1000" loading="lazy">
+        <button type="button" class="pin" style="left:12.6%;top:8.8%" data-p="b1" aria-label="1: Numbered places to eat">1</button>
+        <button type="button" class="pin" style="left:76%;top:58%" data-p="b2" aria-label="2: The numbers on the map">2</button>
+        <button type="button" class="pin" style="left:8%;top:52.3%" data-p="b3" aria-label="3: Lettered shopping streets">3</button>
+        <button type="button" class="pin" style="left:17.8%;top:66.9%" data-p="b4" aria-label="4: Tips for the old city">4</button>
+        <button type="button" class="pin" style="left:81%;top:76.3%" data-p="b5" aria-label="5: Where I'm staying box">5</button>
+        <button type="button" class="pin" style="left:1.6%;top:93.6%" data-p="b6" aria-label="6: Help numbers">6</button>
+      </div>
+      <figcaption><h3>Back · the close-up</h3><p class="it">For eating, shopping and staying safe</p>
+        <ul class="legend">
+          <li data-p="b1"><span class="num r">1</span><div><b>Numbered places to eat</b><small>Price, day or night, and veg marked.</small></div></li>
+          <li data-p="b2"><span class="num r">2</span><div><b>Find each one on the map</b><small>The same numbers sit on the streets, to scale.</small></div></li>
+          <li data-p="b3"><span class="num r">3</span><div><b>Lettered shopping streets</b><small>What each market is good for.</small></div></li>
+          <li data-p="b4"><span class="num r">4</span><div><b>Tips from people who went</b><small>When to go, what to carry, how to bargain.</small></div></li>
+          <li data-p="b5"><span class="num r">5</span><div><b>"Where I'm staying" box</b><small>Write your address once, show it to any driver.</small></div></li>
+          <li data-p="b6"><span class="num r">6</span><div><b>Help</b><small>Emergency numbers, hospitals and pharmacies.</small></div></li>
+        </ul></figcaption>
+    </figure>
   </div>
 </div></section>
 <hr class="rule">
