@@ -112,6 +112,12 @@ await test("map cards: ready first, at most 6, link to their city page", async (
   const feat = (ctx.window.LOOKABOUT.featured || []).slice(0, 6);
   assert(feat.every((id, i) => ids[i] === id), `featured cities first: ${ids}`);
 });
+await test("a card whose small picture is missing shows the full drawing instead", async () => {
+  const { page, close } = await open("maps.html", { allow404: true, route: p => p.route(/thumb\.jpg$/, r => r.fulfill({ status: 404, body: "" })) });
+  await page.evaluate(async () => { for (const i of document.querySelectorAll("#catalogue img")) i.loading = "eager"; });
+  await page.waitForFunction(() => Array.from(document.querySelectorAll("#catalogue .card:not(.soon) img")).every(i => /front\.svg$/.test(i.src) && i.complete && i.naturalWidth > 0), null, { timeout: 15000 });
+  await close();
+});
 await test("map cards show small pictures, not the full drawings, and they load", async () => {
   const { page, close } = await open("maps.html");
   const imgs = await page.$$eval("#catalogue .card:not(.soon) img", is => is.map(i => i.getAttribute("src")));
