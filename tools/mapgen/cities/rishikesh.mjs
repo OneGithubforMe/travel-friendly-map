@@ -1,7 +1,8 @@
 // Rishikesh. Every position comes from the map data (q + near guard).
 const N = (lon, lat, r = 0.25) => ({ near: [lon, lat], r });
 export default {
-  id: 'rishikesh', name: 'Rishikesh', no: 7, tagline: 'River, bridges and slow mornings',
+  id: 'rishikesh', name: 'Rishikesh',
+  status: 'Checked online, Dec 2026', no: 7, tagline: 'River, bridges and slow mornings',
   turnOver: 'Turn over for the two bridges close-up and food list',
   front: {
     c: [78.3135, 30.1185], km: 5.4,
@@ -46,14 +47,14 @@ export default {
   ],
   frontFood: [
     { name: 'Chotiwala', q: 'Chotiwala Restaurant', ...N(78.3150, 30.1220, 0.1) },
-    { name: 'Freedom Cafe', q: 'Freedom Cafe', ...N(78.3293, 30.1240, 0.1) },
+    { name: 'Om Freedom Cafe', q: 'Freedom Cafe', ...N(78.3293, 30.1240, 0.1) },
   ],
   food: [
     { name: 'Chotiwala', note: 'Thalis by the river, a Rishikesh landmark', price: '₹₹', when: 'dn', veg: true, q: 'Chotiwala Restaurant', ...N(78.3150, 30.1220, 0.1) },
     { name: 'Madras Cafe', note: 'Dosa and South Indian thali', price: '₹', when: 'dn', veg: true, q: 'Madras Cafe Restaurant', ...N(78.3110, 30.1229, 0.1) },
     { name: 'Bistro Nirvana', note: 'Garden cafe on the way to Tapovan', price: '₹₹', when: 'dn', veg: true, q: 'Bistro Nirvana', ...N(78.3189, 30.1280, 0.1) },
     { name: "Ira's Kitchen", note: 'Small kitchen and tea room', price: '₹₹', when: 'd', veg: true, q: "Ira's Kitchen & Tea Room", ...N(78.3237, 30.1300, 0.1) },
-    { name: 'Freedom Cafe', note: 'River view by Lakshman Jhula', price: '₹₹', when: 'dn', veg: true, q: 'Freedom Cafe', ...N(78.3293, 30.1240, 0.1) },
+    { name: 'Om Freedom Cafe', note: 'River view by Lakshman Jhula', price: '₹₹', when: 'dn', veg: true, q: 'Freedom Cafe', ...N(78.3293, 30.1240, 0.1) },
     { name: 'Little Buddha Cafe', note: 'Wooden cafe looking over the river', price: '₹₹', when: 'dn', veg: true, q: 'Little Buddha Cafe', ...N(78.3291, 30.1237, 0.1) },
     { name: 'Pumpernickel Bakery', note: 'Breakfast and cakes near the bridge', price: '₹₹', when: 'd', veg: true, q: 'Pumpernickel German Bakery', ...N(78.3278, 30.1232, 0.1) },
     { name: 'Pyramid Cafe', note: 'Cushions, garden and slow lunches', price: '₹₹', when: 'd', veg: true, q: 'Pyramid Cafe', ...N(78.3281, 30.1210, 0.1) },

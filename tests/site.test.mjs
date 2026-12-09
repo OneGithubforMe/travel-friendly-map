@@ -256,6 +256,15 @@ await test("each ready city has its own page with a link preview", async () => {
     assert(!errors.length, `${c.id}: ${errors.join("; ")}`);
   }
 });
+await test("the check tag says how far a city's facts were checked", async () => {
+  const want = c => c.checked === "draft" ? /^Draft/ : /^online /.test(c.checked) ? /^Checked online, [A-Z][a-z]{2} \d{4}$/ : /^Checked [A-Z][a-z]{2} \d{4}$/;
+  for (const c of [readyCities.find(c => c.checked === "draft"), readyCities.find(c => /^online /.test(c.checked || ""))].filter(Boolean)) {
+    const { page, close } = await open(`city.html?c=${c.id}`);
+    const tags = await page.$$eval(".cityhead .tag", ts => ts.map(t => t.textContent));
+    await close();
+    assert(tags.some(t => want(c).test(t)), `${c.id}: ${tags}`);
+  }
+});
 await test("download buttons say how big the PDFs are", async () => {
   const { page, close } = await open(`city.html?c=${J.id}`);
   const a3 = await page.textContent('[data-dl="a3"] small'), a4 = await page.textContent('[data-dl="a4"] small');

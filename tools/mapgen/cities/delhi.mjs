@@ -1,7 +1,8 @@
 // Delhi (Old Delhi, Paharganj, Connaught Place). Every position comes from the map data.
 const N = (lon, lat, r = 0.3) => ({ near: [lon, lat], r });
 export default {
-  id: 'delhi', name: 'Delhi', no: 5, tagline: 'Old Delhi, Paharganj and the centre',
+  id: 'delhi', name: 'Delhi',
+  status: 'Checked online, Dec 2026', no: 5, tagline: 'Old Delhi, Paharganj and the centre',
   turnOver: 'Turn over for the Old Delhi close-up and food list',
   front: {
     c: [77.2215, 28.6440], km: 7.2,

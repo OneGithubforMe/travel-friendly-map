@@ -31,8 +31,10 @@ makes the PDFs, pictures and city pages from the drawings; they are not kept in 
 3. Run `npm run build`, then `npm test`. The data check catches missing files, out-of-date PDFs,
    wrong numbering and any non-English text.
 
-`checked: "draft"` shows a "Draft: check prices locally" tag. Set it to the month, like `"2027-01"`, once the
-places, prices and times are verified. Site rule: English only, on the maps and the website.
+`checked: "draft"` shows a "Draft: check prices locally" tag. `"online 2026-12"` means every place was found
+online (still open, right name) and sits on its real map position; it shows "Checked online, Dec 2026". Set it to the
+month, like `"2027-01"`, once someone has checked places, prices and times on the ground. Set the map's own line too:
+`status` in `tools/mapgen/cities/<id>.mjs` (default "Draft for checking"). Site rule: English only, on the maps and the website.
 
 ## Draw a map from real data (`tools/mapgen/`)
 

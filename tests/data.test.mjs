@@ -38,7 +38,7 @@ for (const c of cities) {
   if (c.status !== "ready") continue;
   for (const k of ["why", "sheet", "checked"]) if (!c[k]) fail(c, `ready city needs ${k}`);
   if (!c.sides || !c.sides.front || !c.sides.back) fail(c, "ready city needs sides.front and sides.back");
-  if (c.checked && c.checked !== "draft" && !/^\d{4}-\d{2}$/.test(c.checked)) fail(c, `checked must be "draft" or a month like 2027-01`);
+  if (c.checked && c.checked !== "draft" && !/^(online )?\d{4}-\d{2}$/.test(c.checked)) fail(c, `checked must be "draft", "online 2026-12" (found online) or a month like 2027-01 (checked on the ground)`);
   for (const side of ["front", "back"]) {
     const f = path.join(root, "maps", c.id, `${side}.svg`);
     if (!existsSync(f)) { fail(c, `missing maps/${c.id}/${side}.svg`); continue; }

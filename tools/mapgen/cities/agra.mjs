@@ -1,7 +1,8 @@
 // Agra. Every position comes from the map data (q looked up near a rough known spot).
 const N = (lon, lat, r = 0.35) => ({ near: [lon, lat], r });
 export default {
-  id: 'agra', name: 'Agra', no: 3, tagline: 'The Taj, the fort and the river',
+  id: 'agra', name: 'Agra',
+  status: 'Checked online, Dec 2026', no: 3, tagline: 'The Taj, the fort and the river',
   turnOver: 'Turn over for the Taj Ganj close-up and food list',
   front: {
     c: [78.030, 27.1715], km: 6.6,

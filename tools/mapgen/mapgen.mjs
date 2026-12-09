@@ -582,7 +582,7 @@ function drawFront(city, D, P, R, log) {
     ${T(16, 28, 'Neighbourhoods', { size: 17, weight: 700, fill: C.red, halo: false })}${T(334, 28, 'numbers match the map', { size: 9, italic: true, anchor: 'end', fill: '#6d5c4d', halo: false })}
     ${hoodsShown.map((h, i) => `<g transform="translate(16 ${54 + i * 25.5})"><circle cx="8" cy="0" r="8" fill="${C.tan}"/>${T(8, 3.5, h.n, { size: 9.5, anchor: 'middle', weight: 700, fill: '#fff', halo: false })}${T(24, 0, h.name, { size: 11, weight: 700, halo: false })}${T(24, 11, h.line, { size: 9, italic: true, fill: '#5e4d40', halo: false })}</g>`).join('')}
     <path d="M14 ${legendH - 78}H336" stroke="${C.ink}" stroke-width=".5"/>
-    ${T(175, legendH - 8, 'Draft for checking · Map data © OpenStreetMap contributors, Overture Maps', { size: 7.6, italic: true, fill: '#6d5c4d', anchor: 'middle', halo: false })}
+    ${T(175, legendH - 8, `${city.status || 'Draft for checking'} · Map data © OpenStreetMap contributors, Overture Maps`, { size: 7.6, italic: true, fill: '#6d5c4d', anchor: 'middle', halo: false })}
     ${legendKeys.map(([k, t], i) => `<g transform="translate(${26 + (i % 5) * 66} ${legendH - 56 + Math.floor(i / 5) * 22})">${ICON[k](0, 0, .85)}${T(11, 3.5, t, { size: 8.8, halo: false })}</g>`).join('')}</g>`;
   const gh = ph.getting.h;
   const getting = `<g transform="translate(${gx} ${gy})"><rect width="${GW.w}" height="${gh}" rx="4" fill="${C.paper}" fill-opacity=".97" stroke="${C.ink}" stroke-width="1.2"/>
@@ -758,7 +758,7 @@ function drawBack(city, D, P, FP, R, log) {
     ${waterSvg}${st.out}${areaSvg}${dood}${sightSvg}${tr}${marks}${arrows}${scale}${card}
   </g>
   ${panel}
-  ${T(W - 8, 12, 'Draft for checking · Map data © OpenStreetMap contributors, Overture Maps', { size: 8.5, italic: true, anchor: 'end', fill: '#6d5c4d' })}
+  ${T(W - 8, 12, `${city.status || 'Draft for checking'} · Map data © OpenStreetMap contributors, Overture Maps`, { size: 8.5, italic: true, anchor: 'end', fill: '#6d5c4d' })}
 </svg>`;
 }
 

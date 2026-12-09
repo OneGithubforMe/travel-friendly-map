@@ -2,7 +2,8 @@
 // knowledge of where it is) within `r` km, so a wrongly placed record in the data cannot slip in.
 const N = (lon, lat, r = 0.35) => ({ near: [lon, lat], r });
 export default {
-  id: 'varanasi', name: 'Varanasi', no: 2, tagline: 'Ghats, lanes and boats at dawn',
+  id: 'varanasi', name: 'Varanasi',
+  status: 'Checked online, Dec 2026', no: 2, tagline: 'Ghats, lanes and boats at dawn',
   turnOver: 'Turn over for the ghats close-up and food list',
   front: {
     c: [83.004, 25.3035], km: 6.6,

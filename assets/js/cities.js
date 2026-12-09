@@ -22,7 +22,7 @@ window.LOOKABOUT = {
   },
   cities: [
     {
-      id: "jaipur", name: "Jaipur", country: "India", region: "Rajasthan", status: "ready", checked: "draft",
+      id: "jaipur", name: "Jaipur", country: "India", region: "Rajasthan", status: "ready", checked: "online 2026-12",
       tagline: "The Pink City, on foot",
       aliases: ["pink city", "jaypur"],
       why: "Palaces, rooftop chai and long pink bazaars, inside an old walled city you can walk across in an hour.",
@@ -43,7 +43,7 @@ window.LOOKABOUT = {
         {"n": 7, "name": "Samrat", "note": "Samosa & kachori, always busy", "price": "₹", "when": "d", "veg": true},
         {"n": 8, "name": "Tasty King", "note": "Cheap, quick and tasty", "price": "₹", "when": "dn", "veg": false},
         {"n": 9, "name": "Sahu Ki Chai", "note": "Famous chai on Chaura Rasta", "price": "₹", "when": "n", "veg": true},
-        {"n": 10, "name": "Rawat Mishthan Bhandar", "note": "Mawa kachori (old-city branch)", "price": "₹", "when": "d", "veg": true},
+        {"n": 10, "name": "Rawat Mishthan Bhandar", "note": "Pyaaz and mawa kachori", "price": "₹", "when": "d", "veg": true},
         {"n": 11, "name": "Ganesh Restaurant", "note": "Tiny rooftop on the city wall", "price": "₹", "when": "dn", "veg": true},
         {"n": 12, "name": "Midtown Restaurant", "note": "North Indian & Rajasthani", "price": "₹₹", "when": "dn", "veg": true},
         {"n": 13, "name": "Shree Jagannath Gajak", "note": "Sesame sweets, best in winter", "price": "₹", "when": "d", "veg": true},
@@ -83,7 +83,7 @@ window.LOOKABOUT = {
       "country": "India",
       "region": "Uttar Pradesh",
       "status": "ready",
-      "checked": "draft",
+      "checked": "online 2026-12",
       "tagline": "Ghats, lanes and boats at dawn",
       "aliases": [
         "banaras",
@@ -250,7 +250,7 @@ window.LOOKABOUT = {
       "country": "India",
       "region": "Uttar Pradesh",
       "status": "ready",
-      "checked": "draft",
+      "checked": "online 2026-12",
       "tagline": "The Taj, the fort and the river",
       "aliases": [
         "taj mahal",
@@ -529,7 +529,7 @@ window.LOOKABOUT = {
       "country": "India",
       "region": "Delhi",
       "status": "ready",
-      "checked": "draft",
+      "checked": "online 2026-12",
       "tagline": "Old Delhi, Paharganj and the centre",
       "aliases": [
         "new delhi",
@@ -797,7 +797,7 @@ window.LOOKABOUT = {
       "country": "India",
       "region": "Uttarakhand",
       "status": "ready",
-      "checked": "draft",
+      "checked": "online 2026-12",
       "tagline": "River, bridges and slow mornings",
       "aliases": [
         "tapovan",
@@ -849,7 +849,7 @@ window.LOOKABOUT = {
         },
         {
           "n": 5,
-          "name": "Freedom Cafe",
+          "name": "Om Freedom Cafe",
           "note": "River view by Lakshman Jhula",
           "price": "₹₹",
           "when": "dn",

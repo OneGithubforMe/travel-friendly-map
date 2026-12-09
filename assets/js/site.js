@@ -16,6 +16,8 @@
   const page = document.body.dataset.page;
 
   const ready = c => c.status === "ready";
+  /** "2026-12" → "Dec 2026" */
+  const monthName = ym => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ""); return m ? `${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[+m[2] - 1]} ${m[1]}` : String(ym || ""); };
   const art = (c, side) => `maps/${c.id}/${side}.svg`;
   const pdf = (c, size) => `maps/${c.id}/${c.id}-${size}.pdf`;
   const thumb = c => `maps/${c.id}/thumb.jpg`;
@@ -258,7 +260,9 @@
     const when = w => ({ d: "day", n: "night", dn: "day & night" }[w] || "");
     const checked = c.checked === "draft"
       ? `<span class="tag warn" title="Places, prices and times not yet checked">Draft: check prices locally</span>`
-      : (c.checked ? `<span class="tag">Checked ${esc(c.checked)}</span>` : "");
+      : /^online \d{4}-\d{2}$/.test(c.checked || "")
+        ? `<span class="tag" title="Every place was found online and sits on its real map position. Prices and opening times can change.">Checked online, ${esc(monthName(c.checked.slice(7)))}</span>`
+        : (c.checked ? `<span class="tag">Checked ${esc(monthName(c.checked))}</span>` : "");
     root.innerHTML = `
 <section class="band" style="padding-bottom:20px"><div class="wrap">
   <p class="small"><a class="tlink" href="maps.html">All maps</a> · ${where}</p>
