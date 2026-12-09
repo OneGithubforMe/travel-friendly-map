@@ -98,7 +98,7 @@
     const where = [c.region, c.country].filter(Boolean).map(esc).join(" · ");
     if (ready(c)) {
       return `<a class="card" href="${cityUrl(c)}" data-id="${esc(c.id)}">
-        <div class="pic crease"><img src="${thumb(c)}" alt="" loading="lazy" decoding="async" width="640" height="453" onerror="this.onerror=null;this.src='${art(c, "front")}'">${c.checked === "draft" ? '<span class="tag warn">Draft</span>' : '<span class="tag">Ready to print</span>'}</div>
+        <div class="pic crease"><img src="${thumb(c)}" alt="" loading="lazy" decoding="async" width="640" height="453" onerror="this.onerror=null;this.src='${art(c, "front")}'">${c.checked === "draft" ? '<span class="tag warn">Draft</span>' : '<span class="tag">Checked</span>'}</div>
         <div class="b"><span class="where">${where}</span><h3>${esc(c.name)}</h3><p class="it small">${esc(c.tagline || "")}</p></div></a>`;
     }
     return `<a class="card soon" href="${cityUrl(c)}" data-id="${esc(c.id)}">

@@ -204,6 +204,21 @@ await test("labelled map: every pin has a legend line, sits on the map, and ligh
   }
 });
 
+
+await test("boxes beside pictures hug their content (no stretched lists), and the phone menu is one line", async () => {
+  for (const u of ["index.html", "how.html"]) {
+    const { page, close } = await open(u, { init: () => { document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("img[loading=lazy]").forEach(i => { i.loading = "eager"; })); } });
+    await page.waitForLoadState("networkidle");
+    const loose = await page.$$eval(".grid2 > .box, .grid2 > .legend", bs => bs.map(b => { const last = b.lastElementChild; const pad = b.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom; return pad > 60 ? `${b.className} (${Math.round(pad)}px empty)` : ""; }).filter(Boolean));
+    await close();
+    assert(!loose.length, `${u}: ${loose.join(", ")}`);
+  }
+  const { page, close } = await open("index.html", { viewport: { width: 360, height: 740 }, touch: true });
+  const h = await page.$eval(".top nav", n => n.getBoundingClientRect().height);
+  await close();
+  assert(h < 60, `phone menu is ${Math.round(h)}px tall, so it wraps`);
+});
+
 console.log("All maps");
 await test("lists every city, grouped by country, with the right count", async () => {
   const { page, close } = await open("maps.html");
