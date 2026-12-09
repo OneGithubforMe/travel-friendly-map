@@ -1,8 +1,9 @@
-# Builds the PDFs, card and preview pictures and city pages, runs every test, and (on main, once the
-# repository variable SITE_URL is set) publishes the site to GitHub Pages.
-# The built files are not kept in git: they are made fresh here from the drawings in maps/<id>/*.svg.
-# To publish: Settings > Pages > Source: "GitHub Actions", and Settings > Secrets and variables >
-# Actions > Variables: SITE_URL = the site's address (for example https://<user>.github.io/travel-friendly-map/).
+# Builds the PDFs, card and preview pictures and city pages, runs every test, and on main publishes
+# the site to GitHub Pages. The built files are not kept in git: they are made fresh here from the
+# drawings in maps/<id>/*.svg, so Pages must publish from this workflow, not from the branch:
+# Settings > Pages > Build and deployment > Source: "GitHub Actions".
+# The site address defaults to https://<owner>.github.io/<repo>/; for your own domain, set the
+# repository variable SITE_URL (Settings > Secrets and variables > Actions > Variables).
 name: Build, test and publish
 
 on:
@@ -31,24 +32,29 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Make PDFs, pictures and city pages
-        run: npm run build
+        run: |
+          if [ -z "$SITE_URL" ]; then SITE_URL="https://$(echo "$OWNER" | tr 'A-Z' 'a-z').github.io/$REPO/"; fi
+          echo "Site address: $SITE_URL"
+          SITE_URL="$SITE_URL" npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
       - run: npm test
       - name: Keep the site for publishing
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.SITE_URL != ''
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           mkdir -p _site
           tar --exclude=./_site --exclude=./node_modules --exclude=./.git --exclude=./.github \
               --exclude=./tests --exclude=./tools --exclude=./test-results -cf - . | tar -xf - -C _site
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.SITE_URL != ''
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   publish:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.SITE_URL != ''
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
