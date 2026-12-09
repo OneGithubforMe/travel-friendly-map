@@ -354,6 +354,22 @@ await test("picture map names don't sit on each other or on another place's dot,
     assert(!bad.length, `${id} at ${w}px: ${bad.join("; ")}`);
   }
 });
+await test("picture map water names stay whole inside the picture on a small phone", async () => {
+  const pctx = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), pctx);
+  for (const id of Object.keys(pctx.window.LOOKABOUT_PICTURES)) {
+    const { page, close } = await open(`maps/${id}/`, { viewport: { width: 320, height: 800 } });
+    await page.waitForSelector("#picBox .plab");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const out = await page.$eval("#picBox", box => {
+      const b = box.getBoundingClientRect(), inner = { left: b.left + box.clientLeft, top: b.top + box.clientTop, right: b.left + box.clientLeft + box.clientWidth, bottom: b.top + box.clientTop + box.clientHeight };
+      return Array.from(box.querySelectorAll(".plab")).filter(l => { const r = l.getBoundingClientRect(); return r.left < inner.left - 1 || r.right > inner.right + 1 || r.top < inner.top - 1 || r.bottom > inner.bottom + 1; }).map(l => l.textContent);
+    });
+    await close();
+    assert(!out.length, `${id}: cut off at 320px: ${out.join(", ")}`);
+  }
+});
 await test("picture map vote: counted once per city, and remembered on the next visit", async () => {
   const id = Object.keys((() => { const x = { window: {} }; vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), x); return x.window.LOOKABOUT_PICTURES; })())[0];
   const init = () => { window.__counted = []; window.goatcounter = { count: o => window.__counted.push(o.path) }; };

@@ -17,8 +17,11 @@
     // every dot is taken first, so no name covers another place's spot
     const placed = places.map(l => ({ x: l.x / 100 * W - r0, y: l.y / 100 * H - r0, w: 2 * r0, h: 2 * r0 }));
     for (const l of labels.filter(l => l.k === "w")) {
-      const px = l.x / 100 * W, py = l.y / 100 * H, w = width(l.t, wsize) * 1.35, h = wsize * 1.15;
+      const w = width(l.t.toUpperCase(), wsize) + l.t.length * wsize * 0.3, h = wsize * 1.15; // shown in capitals, letter-spaced
       const a = (l.rot || 0) * Math.PI / 180, bw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), bh = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
+      // a lake or river name is kept whole inside the picture, however small the screen
+      const fit = (v, half, max) => half * 2 + 8 > max ? max / 2 : Math.min(Math.max(v, half + 4), max - half - 4);
+      const px = fit(l.x / 100 * W, bw / 2, W), py = fit(l.y / 100 * H, bh / 2, H);
       // a tilted name is kept clear along its own slant: a few small boxes instead of one big one
       const n = Math.max(1, Math.round(bw / h));
       for (let i = 0; i < n; i++) { const f = (i + 0.5) / n - 0.5; placed.push({ x: px + f * w * Math.cos(a) - h / 2, y: py + f * w * Math.sin(a) - h / 2, w: h, h }); }

@@ -15,6 +15,10 @@ const hand = {
     ["Govind Dev Ji", 817, 222], ["Albert Hall", 693, 783], ["Raj Mandir", 427, 645], ["Nahargarh Fort ↑", 700, 45]]
     .map(([t, x, y]) => ({ t, k: "s", ...pct(x, y) })).concat([{ t: "Pink City", k: "w", rot: -8, ...pct(560, 250) }])
 };
+// Moves for names that sit on a painted landmark, by city and name: { x, y, rot } in % of the picture.
+const moves = {
+  udaipur: { "Lake pichola": { x: 22, y: 78, rot: -60 } }
+};
 const out = {};
 for (const id of readdirSync(path.join(root, "maps")).sort()) {
   const img = path.join(root, "maps", id, "picture.jpg");
@@ -22,7 +26,8 @@ for (const id of readdirSync(path.join(root, "maps")).sort()) {
   const gen = path.join(root, "tools/mapgen/out", id, "picture.json");
   const labels = hand[id] || (existsSync(gen) ? JSON.parse(readFileSync(gen, "utf8")) : null);
   if (!labels) throw new Error(`${id}: run node tools/mapgen/mapgen.mjs ${id} first`);
-  out[id] = labels.map(l => ({ ...l, t: l.k === "w" ? l.t.charAt(0) + l.t.slice(1).toLowerCase() : l.t }));
+  out[id] = labels.map(l => ({ ...l, t: l.k === "w" ? l.t.charAt(0) + l.t.slice(1).toLowerCase() : l.t }))
+    .map(l => ({ ...l, ...((moves[id] || {})[l.t] || {}) }));
 }
 writeFileSync(path.join(root, "assets/js/pictures.js"),
   `/* Made by tools/picture/make-labels.mjs. Names laid on each painted picture map (maps/<id>/picture.jpg),\n * x and y in % of the picture. k: "s" a place (with a dot at its real spot), "w" a water or area name. */\n` +
