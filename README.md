@@ -16,7 +16,7 @@ This is a static website (plain HTML, CSS and JavaScript, no build step) made fo
 | `assets/js/site.js` | Page behaviour: search (with typo suggestions), filters, flip, zoom, downloads, share, forms |
 | `assets/js/config.js` | Optional settings: form service, contact email, analytics |
 | `maps/<id>/` | `front.svg` and `back.svg` (the drawings, A3 landscape 1414×1000) and the PDFs `<id>-a3.pdf`, `<id>-a4.pdf` |
-| `tools/make-pdfs.mjs` | Makes the PDFs from the drawings: A3 (2 pages) and A4 (4 halves that overlap, to tape) |
+| `tools/make-pdfs.mjs` | Makes the PDFs from the drawings: A3 (2 pages) and A4 (4 halves that overlap, to tape), the card pictures (`maps/<id>/thumb.jpg`) and `assets/js/builds.js` (which drawings the PDFs came from, and their sizes) |
 | `tests/` | Data checks and browser tests at phone and desktop widths |
 
 ## Add a city

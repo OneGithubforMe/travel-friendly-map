@@ -109,6 +109,19 @@ await test("map cards: ready first, at most 6, link to their city page", async (
   await close();
   assert(ids.length === Math.min(6, cities.length), `${ids.length} cards`);
   assert(firstSoon === -1 || firstSoon >= readyCities.length, "a soon card comes before a ready one");
+  const feat = (ctx.window.LOOKABOUT.featured || []).slice(0, 6);
+  assert(feat.every((id, i) => ids[i] === id), `featured cities first: ${ids}`);
+});
+await test("map cards show small pictures, not the full drawings, and they load", async () => {
+  const { page, close } = await open("maps.html");
+  const imgs = await page.$$eval("#catalogue .card:not(.soon) img", is => is.map(i => i.getAttribute("src")));
+  await page.evaluate(async () => { for (const i of document.querySelectorAll("#catalogue img")) { i.loading = "eager"; await i.decode().catch(() => {}); } });
+  const broken = await page.$$eval("#catalogue .card:not(.soon) img", is => is.filter(i => !i.naturalWidth).map(i => i.src));
+  const link = await page.goto(BASE + "index.html").then(() => page.textContent("#allMapsLink"));
+  await close();
+  assert(imgs.length === readyCities.length && imgs.every(s => /^maps\/[a-z0-9-]+\/thumb\.jpg$/.test(s)), `card images: ${imgs.slice(0, 3)}`);
+  assert(!broken.length, `broken pictures: ${broken}`);
+  assert(readyCities.length <= 6 || link === `See all ${readyCities.length} maps →`, `link says "${link}"`);
 });
 const findCases = [
   [J.name, `city.html?c=${J.id}`],
@@ -211,6 +224,23 @@ for (const J of readyCities) await test(`${J.name}: title, facts, lists and both
   assert(title === `${J.name} map · Lookabout`, title);
   assert(eat === J.eat.length && shop === J.shop.length && rows === J.getting.length, `eat ${eat} shop ${shop} rows ${rows}`);
   assert(src === `maps/${J.id}/back.svg` && side === J.sides.back && pressed === "true", `back tab: ${src}`);
+});
+await test("download buttons say how big the PDFs are", async () => {
+  const { page, close } = await open(`city.html?c=${J.id}`);
+  const a3 = await page.textContent('[data-dl="a3"] small'), a4 = await page.textContent('[data-dl="a4"] small');
+  await close();
+  assert(/^2 pages · \d+(\.\d)? (MB|KB)$/.test(a3) && /^4 pages · \d+(\.\d)? (MB|KB)$/.test(a4), `${a3} / ${a4}`);
+});
+await test("the veg key only shows when the list marks veg places", async () => {
+  const marked = readyCities.find(c => c.eat.some(e => typeof e.veg === "boolean"));
+  const unmarked = readyCities.find(c => c.eat.length && c.eat.every(e => typeof e.veg !== "boolean"));
+  for (const [c, want] of [[marked, 1], [unmarked, 0]]) {
+    if (!c) continue;
+    const { page, close } = await open(`city.html?c=${c.id}`);
+    const keys = await page.locator(".head .veg").count();
+    await close();
+    assert(want ? keys === 2 : keys === 0, `${c.id}: ${keys} veg keys`);
+  }
 });
 await test("both PDF downloads exist and are PDFs", async () => {
   const { page, close } = await open(`city.html?c=${J.id}`);

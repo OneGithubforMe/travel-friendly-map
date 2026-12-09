@@ -4,11 +4,17 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ctx = { window: {} };
 vm.runInNewContext(readFileSync(path.join(root, "assets/js/cities.js"), "utf8"), ctx);
 const { cities } = ctx.window.LOOKABOUT;
+const bctx = { window: {} };
+const buildsFile = path.join(root, "assets/js/builds.js");
+if (existsSync(buildsFile)) vm.runInNewContext(readFileSync(buildsFile, "utf8"), bctx);
+const builds = bctx.window.LOOKABOUT_BUILDS || {};
+const sha = file => createHash("sha1").update(readFileSync(file)).digest("hex").slice(0, 12);
 
 const problems = [];
 const fail = (c, msg) => problems.push(`${c && c.id ? c.id + ": " : ""}${msg}`);
@@ -47,12 +53,19 @@ for (const c of cities) {
     if (!existsSync(f)) fail(c, `missing maps/${c.id}/${c.id}-${size}.pdf (run npm run pdfs)`);
     else {
       if (statSync(f).size < 20000) fail(c, `${c.id}-${size}.pdf looks empty`);
-      for (const side of ["front", "back"]) {
-        const svg = path.join(root, "maps", c.id, `${side}.svg`);
-        if (existsSync(svg) && statSync(svg).mtimeMs > statSync(f).mtimeMs + 1000) fail(c, `${c.id}-${size}.pdf is older than ${side}.svg (run npm run pdfs)`);
+      // file times change on every git checkout, so compare the drawings' content with what the PDFs were made from
+      const b = builds[c.id];
+      if (!b) fail(c, `not in assets/js/builds.js (run npm run pdfs -- ${c.id})`);
+      else {
+        for (const side of ["front", "back"]) {
+          const svg = path.join(root, "maps", c.id, `${side}.svg`);
+          if (existsSync(svg) && sha(svg) !== b[side]) fail(c, `${c.id}-${size}.pdf was made from an older ${side}.svg (run npm run pdfs -- ${c.id})`);
+        }
+        if (Math.abs(statSync(f).size / 1024 - b[size]) > 2) fail(c, `builds.js says ${size} is ${b[size]} KB but the PDF is ${Math.round(statSync(f).size / 1024)} KB (run npm run pdfs -- ${c.id})`);
       }
     }
   }
+  if (!existsSync(path.join(root, "maps", c.id, "thumb.jpg"))) fail(c, `missing maps/${c.id}/thumb.jpg (run npm run pdfs -- ${c.id})`);
   (c.eat || []).forEach((e, i) => {
     if (e.n !== i + 1) fail(c, `eat numbers must run 1, 2, 3…: item ${i + 1} is ${e.n}`);
     if (!e.name) fail(c, `eat ${i + 1} has no name`);
@@ -64,6 +77,7 @@ for (const c of cities) {
   (c.getting || []).forEach((r, i) => { if (!Array.isArray(r) || r.length !== 3 || r.some(x => !x)) fail(c, `getting row ${i + 1} must be [to, how, time]`); });
 }
 if (!cities.some(c => c.status === "ready")) fail(null, "at least one city must be ready");
+(ctx.window.LOOKABOUT.featured || []).forEach(id => { if (!cities.some(c => c.id === id && c.status === "ready")) fail(null, `featured "${id}" is not a ready city`); });
 
 if (problems.length) { console.log(`Data check: ${problems.length} problem(s)`); problems.forEach(p => console.log("  ✗ " + p)); process.exit(1); }
 console.log(`Data check: ${cities.length} cities OK (${cities.filter(c => c.status === "ready").length} ready)`);

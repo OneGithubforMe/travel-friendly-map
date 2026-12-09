@@ -3,9 +3,13 @@
 //   maps/<id>/<id>-a4.pdf  4 pages, A4 portrait: front left, front right, back left, back right
 //                          (the halves overlap a little so the taped seam loses nothing)
 // The drawings come from maps/<id>/front.svg and maps/<id>/back.svg.
+// It also writes maps/<id>/thumb.jpg (a small picture of the front for the map cards) and records, in
+// assets/js/builds.js, which drawings each PDF was made from and how big the PDFs are (shown on the download buttons).
 // Run from the repository root:  npm run pdfs   (or: node tools/make-pdfs.mjs jaipur)
+//   --meta-only  skip the PDFs, only write thumbnails and builds.js (use only when the PDFs are already current)
 import { chromium } from "playwright";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import vm from "node:vm";
@@ -14,7 +18,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ctx = { window: {} };
 vm.runInNewContext(readFileSync(path.join(root, "assets/js/cities.js"), "utf8"), ctx);
 const cities = ctx.window.LOOKABOUT.cities.filter(c => c.status === "ready");
-const only = process.argv.slice(2);
+const metaOnly = process.argv.includes("--meta-only");
+const only = process.argv.slice(2).filter(a => !a.startsWith("--"));
+const sha = file => createHash("sha1").update(readFileSync(file)).digest("hex").slice(0, 12);
+const buildsFile = path.join(root, "assets/js/builds.js");
+const builds = {};
+if (existsSync(buildsFile)) { const b = { window: {} }; vm.runInNewContext(readFileSync(buildsFile, "utf8"), b); Object.assign(builds, b.window.LOOKABOUT_BUILDS || {}); }
 
 const uri = file => "data:image/svg+xml;base64," + readFileSync(file).toString("base64");
 const FONT = "Georgia,'Bitstream Charter','DejaVu Serif',serif";
@@ -59,12 +68,31 @@ for (const c of cities) {
   const fFile = path.join(dir, "front.svg"), bFile = path.join(dir, "back.svg");
   if (!existsSync(fFile) || !existsSync(bFile)) throw new Error(`${c.id}: needs maps/${c.id}/front.svg and back.svg`);
   const front = uri(fFile), back = uri(bFile);
+  const kb = {};
   for (const [size, html] of [["a3", a3(front, back)], ["a4", a4(c.name, front, back)]]) {
-    await page.setContent(html, { waitUntil: "load" });
-    await page.evaluate(() => Promise.all(Array.from(document.images).map(i => i.decode())));
     const out = path.join(dir, `${c.id}-${size}.pdf`);
-    await page.pdf({ path: out, preferCSSPageSize: true, printBackground: true });
-    console.log(`${c.id} ${size}: ${(statSync(out).size / 1024).toFixed(0)} KB`);
+    if (!metaOnly) {
+      await page.setContent(html, { waitUntil: "load" });
+      await page.evaluate(() => Promise.all(Array.from(document.images).map(i => i.decode())));
+      await page.pdf({ path: out, preferCSSPageSize: true, printBackground: true });
+    }
+    if (!existsSync(out)) throw new Error(`${c.id}: missing ${out}; run without --meta-only`);
+    kb[size] = Math.round(statSync(out).size / 1024);
+    console.log(`${c.id} ${size}: ${kb[size]} KB${metaOnly ? " (kept)" : ""}`);
   }
+  // card picture: the front at 640 px wide, as a small JPEG, so the map lists don't load twenty big drawings
+  const t = await browser.newPage({ viewport: { width: 640, height: 453 } });
+  await t.setContent(`<html><body style="margin:0"><img src="${front}" style="width:640px;height:453px;display:block"></body></html>`, { waitUntil: "load" });
+  await t.evaluate(() => Promise.all(Array.from(document.images).map(i => i.decode())));
+  await t.screenshot({ path: path.join(dir, "thumb.jpg"), type: "jpeg", quality: 78 });
+  await t.close();
+  builds[c.id] = { front: sha(fFile), back: sha(bFile), a3: kb.a3, a4: kb.a4 };
 }
 await browser.close();
+const ids = Object.keys(builds).sort();
+writeFileSync(buildsFile, `/* Written by tools/make-pdfs.mjs: do not edit. Which drawings each city's PDFs were made from
+ * (short SHA-1 of front.svg and back.svg) and the PDF sizes in KB, shown on the download buttons. */
+window.LOOKABOUT_BUILDS = {
+${ids.map(id => `  ${JSON.stringify(id)}: ${JSON.stringify(builds[id])}`).join(",\n")}
+};
+`);

@@ -13,7 +13,7 @@ export default {
     sub: 'Clock Tower, the stepwell and blue lanes climbing up to the fort.',
     areas: [{ t: 'SARDAR MARKET', at: [73.0240, 26.2940], size: 11 }, { t: 'BLUE CITY LANES', at: [73.0205, 26.3005], size: 11 }],
     doodles: ['kite', 'cow'],
-    panels: { card: [1150, 762] },
+    panels: { card: [520, 744] },
     maxStreets: 10,
   },
   sights: [

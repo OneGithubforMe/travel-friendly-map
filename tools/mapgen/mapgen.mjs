@@ -657,10 +657,23 @@ function drawBack(city, D, P, FP, R, log) {
   // numbered food + shop markers (exact position, nudged only if overlapping)
   const num = (n, x, y, col) => `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10.5" fill="${col}" stroke="#fff" stroke-width="1.6"/>${T(x, y + 4, n, { size: n > 9 ? 10 : 11.5, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}</g>`;
   let marks = '';
-  const place = (ll, w) => { let [x, y] = P(ll); const [x0, y0] = [x, y]; for (const [dx, dy] of [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [12, 12], [-12, -12], [12, -12], [-12, 12], [24, 0], [-24, 0], [0, 24], [0, -24]]) { if (!occ.hit([x0 + dx - w / 2, y0 + dy - w / 2, w, w])) { x = x0 + dx; y = y0 + dy; break; } } occ.add([x - w / 2, y - w / 2, w, w]); return [x, y, x0, y0]; };
+  // try the exact spot, then rings further out (with a leader line); never leave two markers on top of each other
+  const rings = [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [12, 12], [-12, -12], [12, -12], [-12, 12], [24, 0], [-24, 0], [0, 24], [0, -24]];
+  for (const d of [24, 36, 48]) for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, v = [Math.round(d * Math.cos(a)), Math.round(d * Math.sin(a))]; if (!rings.some(q => q[0] === v[0] && q[1] === v[1])) rings.push(v); }
+  const marked = [];
+  const place = (ll, w, label) => {
+    let [x, y] = P(ll); const [x0, y0] = [x, y]; let found = false;
+    for (const [dx, dy] of rings) { const r = [x0 + dx - w / 2, y0 + dy - w / 2, w, w]; if (!occ.hit(r)) { x = x0 + dx; y = y0 + dy; found = true; break; } }
+    if (!found) { // crowded: ignore labels, but still keep clear of other markers
+      for (const [dx, dy] of rings) { if (marked.every(m => Math.hypot(m[0] - x0 - dx, m[1] - y0 - dy) >= 21)) { x = x0 + dx; y = y0 + dy; break; } }
+      log.push(`  marker ${label}: crowded, may cover a label`);
+    }
+    if (Math.hypot(x - x0, y - y0) > 30) log.push(`  marker ${label}: moved ${Math.round(Math.hypot(x - x0, y - y0))}px from its spot (a panel or label is on it?)`);
+    marked.push([x, y]); occ.add([x - w / 2, y - w / 2, w, w]); return [x, y, x0, y0];
+  };
   const outside = [];
-  for (const f of R.food) { if (!vis(f.ll)) { outside.push(`${f.n}`); continue; } const [x, y, x0, y0] = place(f.ll, 21); marks += (Math.hypot(x - x0, y - y0) > 1 ? `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${C.food}" stroke-width="1.2"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="2" fill="${C.food}"/>` : '') + num(f.n, x, y, C.food); }
-  for (const s of R.shops) { if (!vis(s.ll)) { outside.push(s.l); continue; } const [x, y] = place(s.ll, 20); marks += `<g><rect x="${(x - 10).toFixed(1)}" y="${(y - 10).toFixed(1)}" width="20" height="20" rx="3" fill="${C.shop}" stroke="#fff" stroke-width="1.6"/>${T(x, y + 4.5, s.l, { size: 12, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}</g>`; }
+  for (const f of R.food) { if (!vis(f.ll)) { outside.push(`${f.n}`); continue; } const [x, y, x0, y0] = place(f.ll, 21, f.n); marks += (Math.hypot(x - x0, y - y0) > 1 ? `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${C.food}" stroke-width="1.2"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="2" fill="${C.food}"/>` : '') + num(f.n, x, y, C.food); }
+  for (const s of R.shops) { if (!vis(s.ll)) { outside.push(s.l); continue; } const [x, y, x0, y0] = place(s.ll, 20, s.l); marks += (Math.hypot(x - x0, y - y0) > 1 ? `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${C.shop}" stroke-width="1.2"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="2" fill="${C.shop}"/>` : '') + `<g><rect x="${(x - 10).toFixed(1)}" y="${(y - 10).toFixed(1)}" width="20" height="20" rx="3" fill="${C.shop}" stroke="#fff" stroke-width="1.6"/>${T(x, y + 4.5, s.l, { size: 12, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}</g>`; }
   if (outside.length) log.push(`  !! back: items outside close-up: ${outside.join(', ')}`);
   // sights
   let sightSvg = '';

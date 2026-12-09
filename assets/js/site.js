@@ -18,6 +18,10 @@
   const ready = c => c.status === "ready";
   const art = (c, side) => `maps/${c.id}/${side}.svg`;
   const pdf = (c, size) => `maps/${c.id}/${c.id}-${size}.pdf`;
+  const thumb = c => `maps/${c.id}/thumb.jpg`;
+  const BUILDS = window.LOOKABOUT_BUILDS || {};
+  /** "3.2 MB" for a city's PDF, when assets/js/builds.js is on the page. */
+  const pdfSize = (c, size) => { const kb = (BUILDS[c.id] || {})[size]; return kb ? (kb >= 1000 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`) : ""; };
   const cityUrl = c => `city.html?c=${encodeURIComponent(c.id)}`;
   const initials = name => name.replace(/\(.*?\)/g, "").trim().slice(0, 3).toUpperCase();
   /** Ready cities first, then by name. */
@@ -91,7 +95,7 @@
     const where = [c.region, c.country].filter(Boolean).map(esc).join(" · ");
     if (ready(c)) {
       return `<a class="card" href="${cityUrl(c)}" data-id="${esc(c.id)}">
-        <div class="pic crease"><img src="${art(c, "front")}" alt="" loading="lazy" width="1414" height="1000">${c.checked === "draft" ? '<span class="tag warn">Draft</span>' : '<span class="tag">Ready to print</span>'}</div>
+        <div class="pic crease"><img src="${thumb(c)}" alt="" loading="lazy" decoding="async" width="640" height="453">${c.checked === "draft" ? '<span class="tag warn">Draft</span>' : '<span class="tag">Ready to print</span>'}</div>
         <div class="b"><span class="where">${where}</span><h3>${esc(c.name)}</h3><p class="it small">${esc(c.tagline || "")}</p></div></a>`;
     }
     return `<a class="card soon" href="${cityUrl(c)}" data-id="${esc(c.id)}">
@@ -126,7 +130,14 @@
       else sheet.remove();
     }
     const cards = $("#homeCards");
-    if (cards) cards.innerHTML = sorted(CITIES).slice(0, 6).map(card).join("");
+    if (cards) {
+      // the cities in DATA.featured first (most-visited), then other ready maps, then the ones being drawn
+      const feat6 = (DATA.featured || []).map(id => CITIES.find(c => c.id === id && ready(c))).filter(Boolean);
+      const rest = sorted(CITIES).filter(c => !feat6.includes(c));
+      cards.innerHTML = feat6.concat(rest).slice(0, 6).map(card).join("");
+    }
+    const all = $("#allMapsLink"), nReady = CITIES.filter(ready).length;
+    if (all && nReady > 6) all.textContent = `See all ${nReady} maps →`;
 
     const dl = $("#cityNames");
     if (dl) dl.innerHTML = sorted(CITIES).map(c => `<option value="${esc(c.name)}">`).join("");
@@ -236,7 +247,7 @@
   </div>
   <aside class="side">
     <div class="box red"><h3>Free to print</h3><p class="small" style="margin:6px 0 14px">One sheet, both sides. Print it, fold it, keep it.</p>
-      <div class="dl"><a class="btn" href="${pdf(c, "a3")}" download data-dl="a3">Download A3 PDF <small>2 pages</small></a><a class="btn ghost" href="${pdf(c, "a4")}" download data-dl="a4">Download A4 PDF <small>4 pages</small></a></div>
+      <div class="dl"><a class="btn" href="${pdf(c, "a3")}" download data-dl="a3">Download A3 PDF <small>2 pages${pdfSize(c, "a3") ? " · " + pdfSize(c, "a3") : ""}</small></a><a class="btn ghost" href="${pdf(c, "a4")}" download data-dl="a4">Download A4 PDF <small>4 pages${pdfSize(c, "a4") ? " · " + pdfSize(c, "a4") : ""}</small></a></div>
       <p class="small" style="margin-top:12px"><a class="tlink" href="how.html#print">No printer? Here's how</a></p>
       <button type="button" class="share" id="shareBtn">Send this map to a friend</button><p class="small shareurl" id="shareMsg" aria-live="polite"></p>
     </div>
@@ -245,7 +256,7 @@
 </div></section>
 <hr class="rule">
 ${eat.length ? `<section class="band"><div class="wrap">
-  <div class="head"><div><p class="caps">On the back</p><h2>Where to eat</h2></div><p class="small it">${esc(c.priceKey || "")} · <span class="veg"></span> veg · <span class="veg n"></span> non-veg</p></div>
+  <div class="head"><div><p class="caps">On the back</p><h2>Where to eat</h2></div><p class="small it">${esc(c.priceKey || "")}${eat.some(e => typeof e.veg === "boolean") ? ` · <span class="veg"></span> veg · <span class="veg n"></span> non-veg` : ""}</p></div>
   <ol class="eat">${eat.map(e => `<li><span class="num o">${esc(e.n)}</span><div><b>${esc(e.name)}</b><span class="it small">${esc(e.note || "")}</span></div><span class="meta"><span>${esc(e.price || "")}</span> <span>${when(e.when)}</span> ${typeof e.veg === "boolean" ? `<span class="veg${e.veg ? "" : " n"}" role="img" aria-label="${e.veg ? "veg" : "non-veg"}" title="${e.veg ? "veg" : "non-veg"}"></span>` : ""}</span></li>`).join("")}</ol>
 </div></section>` : ""}
 <section class="band alt"><div class="wrap grid3">

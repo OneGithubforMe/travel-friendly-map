@@ -7,6 +7,8 @@
  *  eat.when: "d" day, "n" night, "dn" both. eat.price: one to three currency signs (cheap to pricey).
  */
 window.LOOKABOUT = {
+  // shown first on the home page (most-visited first); the rest of the ready maps follow
+  featured: ["jaipur", "varanasi", "delhi", "agra", "rishikesh", "goa-north"],
   cities: [
     {
       id: "jaipur", name: "Jaipur", country: "India", region: "Rajasthan", status: "ready", checked: "draft",
@@ -2145,7 +2147,7 @@ window.LOOKABOUT = {
       "sheet": "A3 landscape, front and back",
       "sides": {
         "front": "Colaba to Marine Drive: every street, the Gateway, CST station, museums, hostels, and arrows to Elephanta and the airport",
-        "back": "Colaba & Fort close-up: 7 places to eat, 1 shop, tips, help numbers and a \"Where I'm staying\" box"
+        "back": "Colaba & Fort close-up: 7 places to eat, the Causeway market, tips, help numbers and a \"Where I'm staying\" box"
       },
       "areas": 6,
       "priceKey": "₹ under 250 · ₹₹ 250–800 · ₹₹₹ 800+ per person",
@@ -2269,7 +2271,7 @@ window.LOOKABOUT = {
       "sheet": "A3 landscape, front and back",
       "sides": {
         "front": "Howrah Bridge to the Victoria Memorial: every street, the Maidan, markets, hostels, and arrows to Kumartuli, Kalighat and the airport",
-        "back": "Sudder & Park Street close-up: 9 places to eat, 1 shop, tips, help numbers and a \"Where I'm staying\" box"
+        "back": "Sudder & Park Street close-up: 9 places to eat, New Market, tips, help numbers and a \"Where I'm staying\" box"
       },
       "areas": 7,
       "priceKey": "₹ under 200 · ₹₹ 200–800 per person",
