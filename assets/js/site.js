@@ -404,6 +404,16 @@ ${eat.length ? `<section class="band"><div class="wrap">
   }
 
   shared();
+  // numbered pins on an annotated map light up their legend line, and back
+  document.querySelectorAll('[data-anno]').forEach(function (fig) {
+    function on(id) { fig.querySelectorAll('[data-p]').forEach(function (el) { el.classList.toggle('on', el.dataset.p === id); }); }
+    fig.querySelectorAll('[data-p]').forEach(function (el) {
+      el.addEventListener('mouseenter', function () { on(el.dataset.p); });
+      el.addEventListener('focus', function () { on(el.dataset.p); });
+      el.addEventListener('click', function () { on(el.dataset.p); });
+    });
+    fig.addEventListener('mouseleave', function () { on(''); });
+  });
   ({ home, maps, city, how }[page] || function () {})();
   window.LookaboutSite = { search, suggest, norm };
 })();
