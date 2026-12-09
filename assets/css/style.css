@@ -60,6 +60,7 @@ table.ga{width:100%;border-collapse:collapse;font-size:16px}
 table.ga td,table.ga th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--grey);vertical-align:top}
 table.ga th{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--tan-ink);font-weight:400}
 table.ga td:last-child{text-align:right;font-style:italic;white-space:nowrap}
+@media (max-width:380px){table.ga{font-size:15px}table.ga td,table.ga th{padding:9px 5px}table.ga td{overflow-wrap:anywhere}}
 .tag{display:inline-block;background:var(--card);border:1.5px solid var(--red);color:var(--red);font-size:13px;padding:2px 10px;border-radius:20px;white-space:nowrap}
 .tag.warn{border-color:var(--metro);color:var(--metro)}
 .tag.soon{border-color:var(--grey);color:var(--mute)}
@@ -106,6 +107,18 @@ a.card:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:5px 6px 0 rgba
 .country{margin-top:34px}
 .country h2{font-size:26px;margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
 .country h2 small{font-size:15px;font-weight:400;font-style:italic;color:var(--mute)}
+.zone{margin-top:22px}
+.zone .cards:not(.rows){grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px}
+.zone .card h3{font-size:22px}
+.zone>h3{font-size:19px;color:var(--tan-ink);margin-bottom:12px;font-weight:400;font-style:italic}
+/* maps being drawn: short rows at every width */
+.cards.rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.cards.rows .card.soon{flex-direction:row}
+.cards.rows .card.soon .pic{width:92px;flex:none;aspect-ratio:auto;border-bottom:0;border-right:1.5px solid var(--ink)}
+.cards.rows .card.soon .pic .tag{display:none}
+.cards.rows .card.soon .pic.blank .ini{font-size:24px;letter-spacing:1px}
+.cards.rows .card.soon h3{font-size:21px}
+.cards.rows .soonnote{display:block}
 .empty{padding:30px;text-align:center}
 
 /* story */

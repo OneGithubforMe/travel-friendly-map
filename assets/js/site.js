@@ -16,9 +16,16 @@
   const page = document.body.dataset.page;
 
   const ready = c => c.status === "ready";
+  /** "2026-12" → "Dec 2026" */
+  const monthName = ym => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ""); return m ? `${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[+m[2] - 1]} ${m[1]}` : String(ym || ""); };
   const art = (c, side) => `maps/${c.id}/${side}.svg`;
   const pdf = (c, size) => `maps/${c.id}/${c.id}-${size}.pdf`;
-  const cityUrl = c => `city.html?c=${encodeURIComponent(c.id)}`;
+  const thumb = c => `maps/${c.id}/thumb.jpg`;
+  const BUILDS = window.LOOKABOUT_BUILDS || {};
+  /** "3.2 MB" for a city's PDF, when assets/js/builds.js is on the page. */
+  const pdfSize = (c, size) => { const kb = (BUILDS[c.id] || {})[size]; return kb ? (kb >= 1000 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`) : ""; };
+  // ready maps have their own page (made by tools/make-pages.mjs) so shared links get a proper preview
+  const cityUrl = c => ready(c) ? `maps/${encodeURIComponent(c.id)}/${location.protocol === "file:" ? "index.html" : ""}` : `city.html?c=${encodeURIComponent(c.id)}`; // a file opened from disk has no folder index
   const initials = name => name.replace(/\(.*?\)/g, "").trim().slice(0, 3).toUpperCase();
   /** Ready cities first, then by name. */
   const sorted = list => list.slice().sort((a, b) => (ready(b) - ready(a)) || a.name.localeCompare(b.name));
@@ -91,7 +98,7 @@
     const where = [c.region, c.country].filter(Boolean).map(esc).join(" · ");
     if (ready(c)) {
       return `<a class="card" href="${cityUrl(c)}" data-id="${esc(c.id)}">
-        <div class="pic crease"><img src="${art(c, "front")}" alt="" loading="lazy" width="1414" height="1000">${c.checked === "draft" ? '<span class="tag warn">Draft</span>' : '<span class="tag">Ready to print</span>'}</div>
+        <div class="pic crease"><img src="${thumb(c)}" alt="" loading="lazy" decoding="async" width="640" height="453">${c.checked === "draft" ? '<span class="tag warn">Draft</span>' : '<span class="tag">Ready to print</span>'}</div>
         <div class="b"><span class="where">${where}</span><h3>${esc(c.name)}</h3><p class="it small">${esc(c.tagline || "")}</p></div></a>`;
     }
     return `<a class="card soon" href="${cityUrl(c)}" data-id="${esc(c.id)}">
@@ -126,7 +133,14 @@
       else sheet.remove();
     }
     const cards = $("#homeCards");
-    if (cards) cards.innerHTML = sorted(CITIES).slice(0, 6).map(card).join("");
+    if (cards) {
+      // the cities in DATA.featured first (most-visited), then other ready maps, then the ones being drawn
+      const feat6 = (DATA.featured || []).map(id => CITIES.find(c => c.id === id && ready(c))).filter(Boolean);
+      const rest = sorted(CITIES).filter(c => !feat6.includes(c));
+      cards.innerHTML = feat6.concat(rest).slice(0, 6).map(card).join("");
+    }
+    const all = $("#allMapsLink"), nReady = CITIES.filter(ready).length;
+    if (all && nReady > 6) all.textContent = `See all ${nReady} maps →`;
 
     const dl = $("#cityNames");
     if (dl) dl.innerHTML = sorted(CITIES).map(c => `<option value="${esc(c.name)}">`).join("");
@@ -148,7 +162,28 @@
   /* ---------- all maps ---------- */
   function maps() {
     const root = $("#catalogue"), none = $("#noMaps"), count = $("#mapsCount"), q = $("#mq");
-    const countries = Array.from(new Set(CITIES.map(c => c.country))).sort();
+    // countries with the most ready maps first, then by name
+    const nReadyIn = k => CITIES.filter(c => c.country === k && ready(c)).length;
+    const countries = Array.from(new Set(CITIES.map(c => c.country))).sort((a, b) => (nReadyIn(b) - nReadyIn(a)) || a.localeCompare(b));
+    const ZONES = DATA.zones || {};
+    /** Ready maps of one country, split into its zones when it has many; maps being drawn go last as short rows. */
+    function countryBody(k, cs) {
+      const rd = cs.filter(ready), soon = cs.filter(c => !ready(c));
+      let out = "";
+      const zones = ZONES[k] && CITIES.filter(c => c.country === k).length > 8 ? ZONES[k] : null;
+      if (zones && rd.length > 3) {
+        const left = rd.slice();
+        for (const [name, ids] of zones) {
+          const z = ids.map(id => left.find(c => c.id === id)).filter(Boolean);
+          if (!z.length) continue;
+          z.forEach(c => left.splice(left.indexOf(c), 1));
+          out += `<div class="zone"><h3>${esc(name)}</h3><div class="cards">${z.map(card).join("")}</div></div>`;
+        }
+        if (left.length) out += `<div class="zone"><h3>More</h3><div class="cards">${left.map(card).join("")}</div></div>`;
+      } else if (rd.length) out += `<div class="cards">${rd.map(card).join("")}</div>`;
+      if (soon.length) out += `<div class="zone">${rd.length ? "<h3>Being drawn</h3>" : ""}<div class="cards rows">${soon.map(card).join("")}</div></div>`;
+      return out;
+    }
     const state = { country: "all", status: "all", q: new URLSearchParams(location.search).get("q") || "" };
     if (q) q.value = state.q;
 
@@ -163,7 +198,16 @@
       if (state.country !== "all") list = list.filter(c => c.country === state.country);
       if (state.status !== "all") list = list.filter(c => (state.status === "ready") === ready(c));
       const groups = countries.map(k => [k, sorted(list.filter(c => c.country === k))]).filter(g => g[1].length);
-      root.innerHTML = groups.map(([k, cs]) => `<section class="country"><h2>${esc(k)} <small>${cs.length} ${cs.length === 1 ? "city" : "cities"}</small></h2><div class="cards">${cs.map(card).join("")}</div></section>`).join("");
+      // countries with nothing ready yet share one short section, so five "being drawn" rows don't fill five screens
+      const withMaps = groups.filter(g => g[1].some(ready)), waiting = groups.filter(g => !g[1].some(ready));
+      const one = cs => `${cs.length} ${cs.length === 1 ? "city" : "cities"}`;
+      let html = withMaps.map(([k, cs]) => `<section class="country"><h2>${esc(k)} <small>${one(cs)}</small></h2>${countryBody(k, cs)}</section>`).join("");
+      if (waiting.length === 1 && !withMaps.length) html += `<section class="country"><h2>${esc(waiting[0][0])} <small>${one(waiting[0][1])}</small></h2>${countryBody(waiting[0][0], waiting[0][1])}</section>`;
+      else if (waiting.length) {
+        const cs = waiting.flatMap(g => g[1]);
+        html += `<section class="country"><h2>${withMaps.length ? "More countries" : "Coming soon"} <small>being drawn: ${esc(waiting.map(g => g[0]).join(", "))}</small></h2><div class="cards rows">${cs.map(card).join("")}</div></section>`;
+      }
+      root.innerHTML = html;
       none.hidden = list.length > 0;
       const dym = $("#didYouMean");
       if (dym) dym.innerHTML = list.length ? "" : didYouMean(suggest(state.q));
@@ -188,7 +232,7 @@
   /* ---------- city ---------- */
   function city() {
     const root = $("#cityRoot");
-    const id = (new URLSearchParams(location.search).get("c") || "").trim().toLowerCase();
+    const id = (document.body.dataset.city || new URLSearchParams(location.search).get("c") || "").trim().toLowerCase();
     const c = CITIES.find(x => x.id === id);
     if (!c) {
       document.title = "Map not found · Lookabout";
@@ -216,7 +260,9 @@
     const when = w => ({ d: "day", n: "night", dn: "day & night" }[w] || "");
     const checked = c.checked === "draft"
       ? `<span class="tag warn" title="Places, prices and times not yet checked">Draft: check prices locally</span>`
-      : (c.checked ? `<span class="tag">Checked ${esc(c.checked)}</span>` : "");
+      : /^online \d{4}-\d{2}$/.test(c.checked || "")
+        ? `<span class="tag" title="Every place was found online and sits on its real map position. Prices and opening times can change.">Checked online, ${esc(monthName(c.checked.slice(7)))}</span>`
+        : (c.checked ? `<span class="tag">Checked ${esc(monthName(c.checked))}</span>` : "");
     root.innerHTML = `
 <section class="band" style="padding-bottom:20px"><div class="wrap">
   <p class="small"><a class="tlink" href="maps.html">All maps</a> · ${where}</p>
@@ -236,7 +282,7 @@
   </div>
   <aside class="side">
     <div class="box red"><h3>Free to print</h3><p class="small" style="margin:6px 0 14px">One sheet, both sides. Print it, fold it, keep it.</p>
-      <div class="dl"><a class="btn" href="${pdf(c, "a3")}" download data-dl="a3">Download A3 PDF <small>2 pages</small></a><a class="btn ghost" href="${pdf(c, "a4")}" download data-dl="a4">Download A4 PDF <small>4 pages</small></a></div>
+      <div class="dl"><a class="btn" href="${pdf(c, "a3")}" download data-dl="a3">Download A3 PDF <small>2 pages${pdfSize(c, "a3") ? " · " + pdfSize(c, "a3") : ""}</small></a><a class="btn ghost" href="${pdf(c, "a4")}" download data-dl="a4">Download A4 PDF <small>4 pages${pdfSize(c, "a4") ? " · " + pdfSize(c, "a4") : ""}</small></a></div>
       <p class="small" style="margin-top:12px"><a class="tlink" href="how.html#print">No printer? Here's how</a></p>
       <button type="button" class="share" id="shareBtn">Send this map to a friend</button><p class="small shareurl" id="shareMsg" aria-live="polite"></p>
     </div>
@@ -245,8 +291,8 @@
 </div></section>
 <hr class="rule">
 ${eat.length ? `<section class="band"><div class="wrap">
-  <div class="head"><div><p class="caps">On the back</p><h2>Where to eat</h2></div><p class="small it">${esc(c.priceKey || "")} · <span class="veg"></span> veg · <span class="veg n"></span> non-veg</p></div>
-  <ol class="eat">${eat.map(e => `<li><span class="num o">${esc(e.n)}</span><div><b>${esc(e.name)}</b><span class="it small">${esc(e.note || "")}</span></div><span class="meta"><span>${esc(e.price || "")}</span> <span>${when(e.when)}</span> <span class="veg${e.veg ? "" : " n"}" role="img" aria-label="${e.veg ? "veg" : "non-veg"}" title="${e.veg ? "veg" : "non-veg"}"></span></span></li>`).join("")}</ol>
+  <div class="head"><div><p class="caps">On the back</p><h2>Where to eat</h2></div><p class="small it">${esc(c.priceKey || "")}${eat.some(e => typeof e.veg === "boolean") ? ` · <span class="veg"></span> veg · <span class="veg n"></span> non-veg` : ""}</p></div>
+  <ol class="eat">${eat.map(e => `<li><span class="num o">${esc(e.n)}</span><div><b>${esc(e.name)}</b><span class="it small">${esc(e.note || "")}</span></div><span class="meta"><span>${esc(e.price || "")}</span> <span>${when(e.when)}</span> ${typeof e.veg === "boolean" ? `<span class="veg${e.veg ? "" : " n"}" role="img" aria-label="${e.veg ? "veg" : "non-veg"}" title="${e.veg ? "veg" : "non-veg"}"></span>` : ""}</span></li>`).join("")}</ol>
 </div></section>` : ""}
 <section class="band alt"><div class="wrap grid3">
   ${shop.length ? `<div class="box"><h3>Shopping streets</h3><ul class="legend" style="margin-top:14px">${shop.map(s => `<li><span class="num p">${esc(s.l)}</span><div><b>${esc(s.name)}</b><small>${esc(s.note || "")}</small></div></li>`).join("")}</ul></div>` : ""}
@@ -329,7 +375,7 @@ ${eat.length ? `<section class="band"><div class="wrap">
     $$("[data-dl]", root).forEach(a => a.addEventListener("click", () => track(`download-${c.id}-${a.dataset.dl}`)));
     const shareBtn = $("#shareBtn"), shareMsg = $("#shareMsg");
     shareBtn.addEventListener("click", async () => {
-      const url = location.href.split("#")[0];
+      const url = new URL(cityUrl(c), document.baseURI).href;
       const text = `Free printable ${c.name} map from Lookabout`;
       try {
         if (navigator.share) { await navigator.share({ title: document.title, text, url }); return; }
