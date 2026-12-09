@@ -213,10 +213,12 @@ await test("boxes beside pictures hug their content (no stretched lists), and th
     await close();
     assert(!loose.length, `${u}: ${loose.join(", ")}`);
   }
-  const { page, close } = await open("index.html", { viewport: { width: 360, height: 740 }, touch: true });
-  const h = await page.$eval(".top nav", n => n.getBoundingClientRect().height);
-  await close();
-  assert(h < 60, `phone menu is ${Math.round(h)}px tall, so it wraps`);
+  for (const w of [320, 360, 390]) {
+    const { page, close } = await open("index.html", { viewport: { width: w, height: 740 }, touch: true });
+    const h = await page.$eval(".top nav", n => n.getBoundingClientRect().height);
+    await close();
+    assert(h < 60, `at ${w}px the phone menu is ${Math.round(h)}px tall, so it wraps`);
+  }
 });
 
 console.log("All maps");
