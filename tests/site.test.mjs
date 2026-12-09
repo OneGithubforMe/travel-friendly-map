@@ -177,6 +177,33 @@ await test("coming-soon cards keep a small label, and are short rows on a phone"
   assert(tag < 32, `"Being drawn" tag is ${tag}px tall`);
 });
 
+
+await test("every picture on home, how it works and all maps loads", async () => {
+  for (const u of ["index.html", "how.html", "maps.html"]) {
+    const { page, errors, close } = await open(u, { init: () => { document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("img[loading=lazy]").forEach(i => { i.loading = "eager"; })); } });
+    await page.waitForLoadState("networkidle");
+    const bad = await page.$$eval("img", imgs => imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute("src")));
+    await close();
+    assert(!bad.length && !errors.length, `${u}: ${[...bad, ...errors].join(", ")}`);
+  }
+});
+
+await test("labelled map: every pin has a legend line, sits on the map, and lights its line when tapped", async () => {
+  for (const vw of [320, 1280]) {
+    const { page, close } = await open("index.html", { viewport: { width: vw, height: 800 }, touch: vw < 600 });
+    const pins = await page.$$eval("[data-anno] .pin", ps => ps.map(b => { const q = b.getBoundingClientRect(), f = b.closest(".pic").getBoundingClientRect(); const fig = b.closest("[data-anno]"); return { id: b.dataset.p, line: !!fig.querySelector(`li[data-p="${b.dataset.p}"]`), inside: q.left >= f.left - 1 && q.right <= f.right + 1 && q.top >= f.top - 1 && q.bottom <= f.bottom + 1 }; }));
+    assert(pins.length >= 10, `only ${pins.length} pins`);
+    const off = pins.filter(p => !p.line || !p.inside).map(p => p.id);
+    assert(!off.length, `at ${vw}px these pins have no line or hang off the map: ${off.join(", ")}`);
+    const pin = page.locator('[data-anno] .pin[data-p="b5"]');
+    await pin.scrollIntoViewIfNeeded();
+    if (vw < 600) await pin.tap(); else await pin.click();
+    const lit = await page.$$eval("[data-anno] li.on", ls => ls.map(l => l.dataset.p));
+    await close();
+    assert(lit.join() === "b5", `tapping pin b5 lit: ${lit.join() || "nothing"}`);
+  }
+});
+
 console.log("All maps");
 await test("lists every city, grouped by country, with the right count", async () => {
   const { page, close } = await open("maps.html");
