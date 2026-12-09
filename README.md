@@ -65,10 +65,11 @@ npm test                    # data checks + browser tests
 
 ## Publish on GitHub Pages
 
-The workflow in `.github/workflows/site.yml` builds, tests and publishes `main`. To switch it on:
-Settings → Pages → Build and deployment → Source: **GitHub Actions**, then Settings → Secrets and variables →
-Actions → Variables → add `SITE_URL`, the site's address (like `https://<user>.github.io/travel-friendly-map/`
-or your own domain). Link previews need that address for their pictures.
+The workflow in `.github/workflows/site.yml` builds, tests and publishes `main`.
+Settings → Pages → Build and deployment → Source must be **GitHub Actions**: "Deploy from a branch" publishes
+the bare repository, which has no PDFs, card pictures or city pages. The site address defaults to
+`https://<owner>.github.io/<repo>/`; for your own domain, add the repository variable `SITE_URL`
+(Settings → Secrets and variables → Actions → Variables). Link previews need that address for their pictures.
 GitHub Pages on a private repository needs a paid GitHub plan; on the free plan the repository must be public.
 If the repository is renamed, update `REPO` in `404.html`.
 
