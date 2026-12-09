@@ -306,6 +306,33 @@ await test("each ready city has its own page with a link preview", async () => {
     assert(!errors.length, `${c.id}: ${errors.join("; ")}`);
   }
 });
+await test("picture map: painted cities show it with names inside the picture and working downloads; others don't", async () => {
+  const pctx = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), pctx);
+  const painted = Object.keys(pctx.window.LOOKABOUT_PICTURES);
+  assert(painted.length, "no picture maps listed");
+  for (const c of readyCities) {
+    const { page, errors, close } = await open(`maps/${c.id}/`);
+    const has = await page.$("#picture");
+    if (!painted.includes(c.id)) { await close(); assert(!has, `${c.id}: shows a picture map it doesn't have`); continue; }
+    await page.waitForSelector("#picBox .plab");
+    const r = await page.$eval("#picBox", box => {
+      const b = box.getBoundingClientRect();
+      const labs = Array.from(box.querySelectorAll(".plab")).map(l => l.getBoundingClientRect());
+      return { n: labs.length, out: labs.filter(l => l.left < b.left - 1 || l.right > b.right + 1 || l.top < b.top - 1 || l.bottom > b.bottom + 1).length };
+    });
+    const links = await page.$$eval('[data-dl^="picture"]', as => as.map(a => a.href));
+    const ok = await Promise.all(links.map(h => page.request.get(h).then(x => x.ok())));
+    await page.click("#picTag");
+    await page.waitForTimeout(700);
+    const url = page.url(), top = await page.$eval("#picture", el => el.getBoundingClientRect().top);
+    await close();
+    assert(r.n === pctx.window.LOOKABOUT_PICTURES[c.id].length && !r.out, `${c.id}: ${r.n} names, ${r.out} outside the picture`);
+    assert(links.length === 2 && ok.every(Boolean), `${c.id}: picture downloads ${links}`);
+    assert(url.includes(`/maps/${c.id}/`) && Math.abs(top) < 120, `${c.id}: the "New: picture map" tag should scroll to it (url ${url}, top ${top})`);
+    assert(!errors.length, `${c.id}: ${errors.join("; ")}`);
+  }
+});
 await test("the check tag says how far a city's facts were checked", async () => {
   const want = c => c.checked === "draft" ? /^Draft/ : /^online /.test(c.checked) ? /^Checked online, [A-Z][a-z]{2} \d{4}$/ : /^Checked [A-Z][a-z]{2} \d{4}$/;
   for (const c of [readyCities.find(c => c.checked === "draft"), readyCities.find(c => /^online /.test(c.checked || ""))].filter(Boolean)) {
