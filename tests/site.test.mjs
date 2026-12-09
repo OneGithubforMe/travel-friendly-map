@@ -306,6 +306,69 @@ await test("each ready city has its own page with a link preview", async () => {
     assert(!errors.length, `${c.id}: ${errors.join("; ")}`);
   }
 });
+await test("picture map: painted cities show it with names inside the picture and working downloads; others don't", async () => {
+  const pctx = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), pctx);
+  const painted = Object.keys(pctx.window.LOOKABOUT_PICTURES);
+  assert(painted.length, "no picture maps listed");
+  for (const c of readyCities) {
+    const { page, errors, close } = await open(`maps/${c.id}/`);
+    const has = await page.$("#picture");
+    if (!painted.includes(c.id)) { await close(); assert(!has, `${c.id}: shows a picture map it doesn't have`); continue; }
+    await page.waitForSelector("#picBox .plab");
+    const r = await page.$eval("#picBox", box => {
+      const b = box.getBoundingClientRect();
+      const labs = Array.from(box.querySelectorAll(".plab")).map(l => l.getBoundingClientRect());
+      return { n: labs.length, out: labs.filter(l => l.left < b.left - 1 || l.right > b.right + 1 || l.top < b.top - 1 || l.bottom > b.bottom + 1).length };
+    });
+    const links = await page.$$eval('[data-dl^="picture"]', as => as.map(a => a.href));
+    const ok = await Promise.all(links.map(h => page.request.get(h).then(x => x.ok())));
+    await page.click("#picTag");
+    await page.waitForTimeout(700);
+    const url = page.url(), top = await page.$eval("#picture", el => el.getBoundingClientRect().top);
+    await close();
+    assert(r.n === pctx.window.LOOKABOUT_PICTURES[c.id].length && !r.out, `${c.id}: ${r.n} names, ${r.out} outside the picture`);
+    assert(links.length === 2 && ok.every(Boolean), `${c.id}: picture downloads ${links}`);
+    assert(url.includes(`/maps/${c.id}/`) && Math.abs(top) < 120, `${c.id}: the "New: picture map" tag should scroll to it (url ${url}, top ${top})`);
+    assert(!errors.length, `${c.id}: ${errors.join("; ")}`);
+  }
+});
+await test("picture map names don't sit on each other or on another place's dot, on a phone or a desktop", async () => {
+  const pctx = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), pctx);
+  for (const id of Object.keys(pctx.window.LOOKABOUT_PICTURES)) for (const w of [360, 1280]) {
+    const { page, close } = await open(`maps/${id}/`, { viewport: { width: w, height: 900 } });
+    await page.waitForSelector("#picBox .plab");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const bad = await page.$eval("#picBox", box => {
+      const labs = Array.from(box.querySelectorAll(".plab:not(.water)")).map(l => ({ t: l.textContent, r: l.getBoundingClientRect() }));
+      const dots = Array.from(box.querySelectorAll(".pdot")).map(d => d.getBoundingClientRect());
+      const cut = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      const out = [];
+      labs.forEach((a, i) => labs.slice(i + 1).forEach(b => { if (cut(a.r, b.r) > 4) out.push(`${a.t} / ${b.t}`); }));
+      labs.forEach((a, i) => dots.forEach((d, j) => { if (i !== j && cut(a.r, d) > 2) out.push(`${a.t} covers dot ${labs[j].t}`); }));
+      return out;
+    });
+    await close();
+    assert(!bad.length, `${id} at ${w}px: ${bad.join("; ")}`);
+  }
+});
+await test("picture map vote: counted once per city, and remembered on the next visit", async () => {
+  const id = Object.keys((() => { const x = { window: {} }; vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), x); return x.window.LOOKABOUT_PICTURES; })())[0];
+  const init = () => { window.__counted = []; window.goatcounter = { count: o => window.__counted.push(o.path) }; };
+  const { page, close } = await open(`maps/${id}/`, { init });
+  await page.click('[data-vote="picture"]');
+  await page.click('[data-vote="picture"]');
+  await page.click('[data-vote="paper"]');
+  const counted = await page.evaluate(() => window.__counted.filter(p => p.startsWith("vote-")));
+  await page.reload({ waitUntil: "load" });
+  const pressed = await page.$eval('[data-vote="paper"]', b => b.getAttribute("aria-pressed"));
+  const msg = await page.textContent("#voteMsg");
+  await close();
+  assert(counted.length === 1 && counted[0] === `vote-${id}-picture`, `counted ${counted}`);
+  assert(pressed === "true" && /Thanks/.test(msg), `after reload: pressed ${pressed}, "${msg}"`);
+});
 await test("the check tag says how far a city's facts were checked", async () => {
   const want = c => c.checked === "draft" ? /^Draft/ : /^online /.test(c.checked) ? /^Checked online, [A-Z][a-z]{2} \d{4}$/ : /^Checked [A-Z][a-z]{2} \d{4}$/;
   for (const c of [readyCities.find(c => c.checked === "draft"), readyCities.find(c => /^online /.test(c.checked || ""))].filter(Boolean)) {

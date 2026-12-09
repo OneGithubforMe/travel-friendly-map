@@ -23,7 +23,14 @@
   const thumb = c => `maps/${c.id}/thumb.jpg`;
   const BUILDS = window.LOOKABOUT_BUILDS || {};
   /** "3.2 MB" for a city's PDF, when assets/js/builds.js is on the page. */
-  const pdfSize = (c, size) => { const kb = (BUILDS[c.id] || {})[size]; return kb ? (kb >= 1000 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`) : ""; };
+  const fileSize = (c, key) => { const kb = (BUILDS[c.id] || {})[key]; return kb ? (kb >= 1000 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`) : ""; };
+  const pdfSize = fileSize;
+  /** Painted picture map (maps/<id>/picture.jpg, no text in it) and its names, from assets/js/pictures.js. */
+  const PICTURES = window.LOOKABOUT_PICTURES || {};
+  const picVer = c => (BUILDS[c.id] || {}).pic ? `?v=${BUILDS[c.id].pic}` : "";
+  const picture = c => `maps/${c.id}/picture.jpg${picVer(c)}`;
+  /** The picture with its names written on, made by tools/make-pictures.mjs: a JPG and an A3 poster PDF. */
+  const picFile = (c, ext) => `maps/${c.id}/${c.id}-picture${ext === "pdf" ? "-a3.pdf" : ".jpg"}${picVer(c)}`;
   // ready maps have their own page (made by tools/make-pages.mjs) so shared links get a proper preview
   const cityUrl = c => ready(c) ? `maps/${encodeURIComponent(c.id)}/${location.protocol === "file:" ? "index.html" : ""}` : `city.html?c=${encodeURIComponent(c.id)}`; // a file opened from disk has no folder index
   const initials = name => name.replace(/\(.*?\)/g, "").trim().slice(0, 3).toUpperCase();
@@ -257,6 +264,7 @@
     }
 
     const eat = c.eat || [], shop = c.shop || [];
+    const pic = PICTURES[c.id] && window.LookaboutPicture ? PICTURES[c.id] : null;
     const when = w => ({ d: "day", n: "night", dn: "day & night" }[w] || "");
     const checked = c.checked === "draft"
       ? `<span class="tag warn" title="Places, prices and times not yet checked">Draft: check prices locally</span>`
@@ -267,7 +275,7 @@
 <section class="band" style="padding-bottom:20px"><div class="wrap">
   <p class="small"><a class="tlink" href="maps.html">All maps</a> · ${where}</p>
   <div class="cityhead"><div><h1>${esc(c.name)}</h1><p class="it" style="font-size:20px;margin-top:6px">${esc(c.tagline || "")}</p></div>
-    <div class="row">${c.sheet ? `<span class="tag">${esc(c.sheet)}</span>` : ""}${c.areas ? `<span class="tag">${esc(c.areas)} neighbourhoods</span>` : ""}${eat.length ? `<span class="tag">${eat.length} places to eat</span>` : ""}${checked}</div></div>
+    <div class="row">${c.sheet ? `<span class="tag">${esc(c.sheet)}</span>` : ""}${c.areas ? `<span class="tag">${esc(c.areas)} neighbourhoods</span>` : ""}${eat.length ? `<span class="tag">${eat.length} places to eat</span>` : ""}${checked}${pic ? `<a class="tag new" href="#picture" id="picTag">New: picture map ↓</a>` : ""}</div></div>
   ${c.why ? `<p style="margin-top:16px;max-width:70ch;font-size:19px">${esc(c.why)}</p>` : ""}
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap citygrid">
@@ -289,6 +297,23 @@
     <div class="box" style="margin-top:20px"><h3>Fold it to pocket size</h3><ol class="steps"><li>Fold in half, front outside.</li><li>Fold in half again.</li><li>Concertina into thirds, title on top.</li></ol></div>
   </aside>
 </div></section>
+${pic ? `<hr class="rule">
+<section class="band picsec" id="picture" aria-labelledby="picH"><div class="wrap">
+  <div class="head"><div><p class="caps">Same city, painted</p><h2 id="picH">The picture map</h2></div><p class="small it" style="max-width:48ch">A hand-painted map of the whole area: where things are and what's worth seeing. Every name on it is written by us at its real spot.</p></div>
+  <div class="citygrid">
+    <figure class="poster">
+      <div class="pic" id="picBox"><img src="${esc(picture(c))}" alt="Hand-painted picture map of ${esc(c.name)}, with ${pic.filter(l => l.k !== "w").map(l => esc(l.t)).join(", ")}" width="1600" height="1200" loading="lazy"></div>
+      <figcaption class="small it">Painted with AI from our real street map, names added by us. <a class="tlink" href="${esc(picFile(c, "jpg"))}" target="_blank" rel="noopener">Open it full size</a></figcaption>
+    </figure>
+    <aside class="side">
+      <div class="box red"><h3>Free picture map</h3><p class="small" style="margin:6px 0 14px">For your wall, your phone, or to plan the day.</p>
+        <div class="dl"><a class="btn" href="${esc(picFile(c, "pdf"))}" download data-dl="picture-a3">Download poster <small>A3 PDF${fileSize(c, "picA3") ? " · " + fileSize(c, "picA3") : ""}</small></a><a class="btn ghost" href="${esc(picFile(c, "jpg"))}" download data-dl="picture-jpg">Download picture <small>JPG${fileSize(c, "picJpg") ? " · " + fileSize(c, "picJpg") : ""}</small></a></div>
+      </div>
+      <div class="box vote" style="margin-top:20px"><h3>Which do you like?</h3><p class="small" style="margin:6px 0 12px">Help us choose how to draw the next city.</p>
+        <div class="row"><button type="button" class="btn ghost" data-vote="paper" aria-pressed="false">Paper map</button><button type="button" class="btn ghost" data-vote="picture" aria-pressed="false">Picture map</button></div><p class="small it" id="voteMsg" aria-live="polite" style="margin-top:10px"></p></div>
+    </aside>
+  </div>
+</div></section>` : ""}
 <hr class="rule">
 ${eat.length ? `<section class="band"><div class="wrap">
   <div class="head"><div><p class="caps">On the back</p><h2>Where to eat</h2></div><p class="small it">${esc(c.priceKey || "")}${eat.some(e => typeof e.veg === "boolean") ? ` · <span class="veg"></span> veg · <span class="veg n"></span> non-veg` : ""}</p></div>
@@ -373,6 +398,21 @@ ${eat.length ? `<section class="band"><div class="wrap">
 
     // downloads and share
     $$("[data-dl]", root).forEach(a => a.addEventListener("click", () => track(`download-${c.id}-${a.dataset.dl}`)));
+    if (pic) {
+      window.LookaboutPicture.watch($("#picBox"), { labels: pic });
+      // the city's own page has <base href> at the site root, so a plain #picture link would leave the page
+      $("#picTag").addEventListener("click", e => { e.preventDefault(); $("#picture").scrollIntoView({ behavior: "smooth" }); });
+      // one vote per city for each browser: clicking again, or changing your mind, is not counted twice
+      const voteKey = `lookabout-vote-${c.id}`;
+      const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
+      const showVote = v => { $$("[data-vote]", root).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.vote === v))); if (v) $("#voteMsg").textContent = "Thanks! Noted."; };
+      showVote(store(voteKey));
+      $$("[data-vote]", root).forEach(b => b.addEventListener("click", () => {
+        if (!store(voteKey)) track(`vote-${c.id}-${b.dataset.vote}`);
+        store(voteKey, b.dataset.vote);
+        showVote(b.dataset.vote);
+      }));
+    }
     const shareBtn = $("#shareBtn"), shareMsg = $("#shareMsg");
     shareBtn.addEventListener("click", async () => {
       const url = new URL(cityUrl(c), document.baseURI).href;

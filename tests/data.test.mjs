@@ -84,5 +84,20 @@ for (const [country, zones] of Object.entries(ctx.window.LOOKABOUT.zones || {}))
 }
 (ctx.window.LOOKABOUT.featured || []).forEach(id => { if (!cities.some(c => c.id === id && c.status === "ready")) fail(null, `featured "${id}" is not a ready city`); });
 
+// picture maps: each listed city has its painting, and every name sits inside the picture
+const pctx = { window: {} };
+const picFile = path.join(root, "assets/js/pictures.js");
+if (existsSync(picFile)) vm.runInNewContext(readFileSync(picFile, "utf8"), pctx);
+for (const [id, labels] of Object.entries(pctx.window.LOOKABOUT_PICTURES || {})) {
+  const c = cities.find(x => x.id === id);
+  if (!c || c.status !== "ready") fail({ id }, "has a picture map but is not a ready city");
+  if (!existsSync(path.join(root, "maps", id, "picture.jpg"))) fail({ id }, "pictures.js lists it but maps/" + id + "/picture.jpg is missing");
+  if (!Array.isArray(labels) || !labels.length) fail({ id }, "picture map has no names");
+  (labels || []).forEach(l => {
+    if (!l.t || !(l.x >= 0 && l.x <= 100 && l.y >= 0 && l.y <= 100)) fail({ id }, `picture name ${JSON.stringify(l)} must have text and x, y between 0 and 100`);
+    if (NON_LATIN.test(l.t || "")) fail({ id }, `non-English script in picture name "${l.t}"`);
+  });
+}
+
 if (problems.length) { console.log(`Data check: ${problems.length} problem(s)`); problems.forEach(p => console.log("  ✗ " + p)); process.exit(1); }
 console.log(`Data check: ${cities.length} cities OK (${cities.filter(c => c.status === "ready").length} ready)`);

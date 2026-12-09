@@ -417,6 +417,10 @@ function snapWater(D, ll, maxKm = 0.25) {
   return best && best[0] <= maxKm ? best[1] : ll;
 }
 
+// Names for the painted picture map (assets/js/pictures.js): the front's sights and water names, in % of a 4:3 picture
+// cut from the middle of the 1414 x 1000 front (the picture is painted from that view, so the spots match).
+let pictureLabels = [];
+const pct = l => ({ ...l, x: +((l.x - 40.33) / 1333.33 * 100).toFixed(2), y: +(l.y / 10).toFixed(2) });
 export function build(city, D, outDir) {
   const log = [`${city.name}: data ${D.source}`];
   PID = 0;
@@ -454,6 +458,7 @@ export function build(city, D, outDir) {
     const site = { eat: food.map(f => ({ n: f.n, name: f.name, note: f.note, price: f.price, when: f.when, ...(f.veg === true || f.veg === false ? { veg: f.veg } : {}) })),
       shop: shops.map(s => ({ l: s.l, name: s.name, note: s.note })), getting: city.getting || [], tips: city.tips || [], help: (city.help || '').replace(/\s+·\s+/g, ' · '), priceKey: city.priceKey, areas: hoods.length };
     fs.writeFileSync(path.join(outDir, 'site.json'), JSON.stringify(site, null, 1));
+    fs.writeFileSync(path.join(outDir, 'picture.json'), JSON.stringify(pictureLabels.map(pct).filter(l => l.x > 0 && l.x < 100)));
   }
   return { front, back, log, res };
 }
@@ -511,6 +516,8 @@ function drawFront(city, D, P, R, log) {
   }
   // sight dots (exact) reserved too
   const sightsF = R.sights.filter(s => s.front !== false && vis(s.ll));
+  pictureLabels = [...sightsF.map(s => ({ t: s.pictureName || s.name, k: 's', x: P(s.ll)[0], y: P(s.ll)[1] })),
+    ...(city.front.waterLabels || []).map(wl => ({ t: wl.t, k: 'w', rot: wl.rot || 0, x: P(wl.at)[0], y: P(wl.at)[1] }))];
   for (const s of sightsF) { const [x, y] = P(s.ll); occ.add([x - 3, y - 3, 6, 6], 'sightpt'); }
   // 2) sights: drawing + name, moved a little if needed (with a dot at the true spot)
   let lm = '';

@@ -102,7 +102,7 @@ for (const c of cities) {
   await sh.evaluate(() => Promise.all(Array.from(document.images).map(i => i.decode())));
   await sh.screenshot({ path: path.join(dir, "share.jpg"), type: "jpeg", quality: 80 });
   await sh.close();
-  builds[c.id] = { front: sha(fFile), back: sha(bFile), a3: kb.a3, a4: kb.a4 };
+  builds[c.id] = { ...(builds[c.id] || {}), front: sha(fFile), back: sha(bFile), a3: kb.a3, a4: kb.a4 };
 }
 await browser.close();
 const ids = Object.keys(builds).sort();

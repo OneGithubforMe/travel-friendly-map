@@ -53,6 +53,21 @@ Every street, river and pin comes from real map data, never from a guess.
 
 The maps carry the credit "Map data © OpenStreetMap contributors, Overture Maps" (ODbL); keep it.
 
+## Picture maps (painted second style)
+
+Some cities also have a hand-painted "picture map" (section "The picture map" on the city page).
+
+1. Paint it with no text in it, at 4:3, using the city's front map as the layout (the middle 4:3 of `front.svg`,
+   main roads only) and `maps/varanasi/picture.jpg` (or `tools/picture/style-ref.jpg`) as the style. Save it as
+   `maps/<id>/picture.jpg`, about 1600 x 1200.
+2. `node tools/mapgen/mapgen.mjs <id>` writes the names and their real spots to `tools/mapgen/out/<id>/picture.json`.
+3. `node tools/picture/make-labels.mjs` writes `assets/js/pictures.js`. A city shows the section only when it is listed there.
+4. `npm run build` makes `maps/<id>/<id>-picture.jpg` and `<id>-picture-a3.pdf` with the names written on.
+
+Names are written by `assets/js/picture.js` in Patrick Hand (`assets/fonts/`, SIL Open Font License), never painted by AI.
+Downloads (`download-<id>-picture-a3`, `download-<id>-picture-jpg`) and the "Which do you like?" vote
+(`vote-<id>-paper` / `vote-<id>-picture`) are counted in GoatCounter once `goatcounterCode` is set.
+
 ## Run it locally
 
 ```sh

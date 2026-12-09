@@ -8,5 +8,6 @@ __pycache__/
 maps/*/*.pdf
 maps/*/thumb.jpg
 maps/*/share.jpg
+maps/*/*-picture.jpg
 maps/*/index.html
 assets/js/builds.js
