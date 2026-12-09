@@ -9,7 +9,7 @@ export default {
     maxStreets: 10,
   },
   back: {
-    c: [76.4615, 15.3355], km: 1.5,
+    c: [76.4601, 15.3328], km: 1.02,
     title: 'Hampi Bazaar close-up',
     sub: 'Virupaksha Temple, Hemakuta Hill and the guesthouse lanes by the river.',
     areas: [{ t: 'HEMAKUTA HILL', sub: 'sunset over the ruins', at: [76.4600, 15.3320], size: 11 }],

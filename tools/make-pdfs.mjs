@@ -3,7 +3,8 @@
 //   maps/<id>/<id>-a4.pdf  4 pages, A4 portrait: front left, front right, back left, back right
 //                          (the halves overlap a little so the taped seam loses nothing)
 // The drawings come from maps/<id>/front.svg and maps/<id>/back.svg.
-// It also writes maps/<id>/thumb.jpg (a small picture of the front for the map cards) and records, in
+// It also writes maps/<id>/thumb.jpg (a small picture of the front for the map cards), maps/<id>/share.jpg
+// (the 1200 x 630 link-preview picture) and records, in
 // assets/js/builds.js, which drawings each PDF was made from and how big the PDFs are (shown on the download buttons).
 // Run from the repository root:  npm run pdfs   (or: node tools/make-pdfs.mjs jaipur)
 //   --meta-only  skip the PDFs, only write thumbnails and builds.js (use only when the PDFs are already current)
@@ -86,6 +87,21 @@ for (const c of cities) {
   await t.evaluate(() => Promise.all(Array.from(document.images).map(i => i.decode())));
   await t.screenshot({ path: path.join(dir, "thumb.jpg"), type: "jpeg", quality: 78 });
   await t.close();
+  // link-preview picture, 1200 x 630: the city's name on the left, its map on the right
+  const sh = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  const e = v => String(v).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  await sh.setContent(`<html><body style="margin:0;width:1200px;height:630px;display:flex;background:#f6eedb;font-family:${FONT};color:#3d2b22">
+    <div style="width:430px;box-sizing:border-box;padding:56px 44px;display:flex;flex-direction:column;justify-content:center;gap:18px;border-right:3px solid #9b2d30">
+      <div style="letter-spacing:6px;font-size:22px;color:#9b2d30;font-weight:700">LOOKABOUT</div>
+      <div style="font-size:${c.name.length > 9 ? 60 : 78}px;line-height:1;color:#9b2d30;font-weight:700">${e(c.name)}</div>
+      <div style="font-size:27px;font-style:italic;line-height:1.25">${e(c.tagline || "")}</div>
+      <div style="margin-top:14px;font-size:22px;color:#6d5c4d">Free printable map · A3, front and back</div>
+    </div>
+    <div style="flex:1;overflow:hidden"><img src="${front}" style="height:630px;width:891px;display:block;margin-left:-${Math.round((891 - 770) / 2)}px"></div>
+  </body></html>`, { waitUntil: "load" });
+  await sh.evaluate(() => Promise.all(Array.from(document.images).map(i => i.decode())));
+  await sh.screenshot({ path: path.join(dir, "share.jpg"), type: "jpeg", quality: 80 });
+  await sh.close();
   builds[c.id] = { front: sha(fFile), back: sha(bFile), a3: kb.a3, a4: kb.a4 };
 }
 await browser.close();

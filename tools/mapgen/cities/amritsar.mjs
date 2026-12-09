@@ -8,7 +8,7 @@ export default {
     maxStreets: 14,
   },
   back: {
-    c: [74.8770, 31.6218], km: 1.3,
+    c: [74.8766, 31.6227], km: 1.0,
     title: 'Golden Temple close-up',
     sub: 'The temple, Jallianwala Bagh and the dhabas of the old lanes. Open day and night.',
     areas: [{ t: 'HERITAGE STREET', at: [74.8785, 31.6225], size: 10 }],

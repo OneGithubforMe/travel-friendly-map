@@ -22,7 +22,8 @@
   const BUILDS = window.LOOKABOUT_BUILDS || {};
   /** "3.2 MB" for a city's PDF, when assets/js/builds.js is on the page. */
   const pdfSize = (c, size) => { const kb = (BUILDS[c.id] || {})[size]; return kb ? (kb >= 1000 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`) : ""; };
-  const cityUrl = c => `city.html?c=${encodeURIComponent(c.id)}`;
+  // ready maps have their own page (made by tools/make-pages.mjs) so shared links get a proper preview
+  const cityUrl = c => ready(c) ? `maps/${encodeURIComponent(c.id)}/` : `city.html?c=${encodeURIComponent(c.id)}`;
   const initials = name => name.replace(/\(.*?\)/g, "").trim().slice(0, 3).toUpperCase();
   /** Ready cities first, then by name. */
   const sorted = list => list.slice().sort((a, b) => (ready(b) - ready(a)) || a.name.localeCompare(b.name));
@@ -159,7 +160,28 @@
   /* ---------- all maps ---------- */
   function maps() {
     const root = $("#catalogue"), none = $("#noMaps"), count = $("#mapsCount"), q = $("#mq");
-    const countries = Array.from(new Set(CITIES.map(c => c.country))).sort();
+    // countries with the most ready maps first, then by name
+    const nReadyIn = k => CITIES.filter(c => c.country === k && ready(c)).length;
+    const countries = Array.from(new Set(CITIES.map(c => c.country))).sort((a, b) => (nReadyIn(b) - nReadyIn(a)) || a.localeCompare(b));
+    const ZONES = DATA.zones || {};
+    /** Ready maps of one country, split into its zones when it has many; maps being drawn go last as short rows. */
+    function countryBody(k, cs) {
+      const rd = cs.filter(ready), soon = cs.filter(c => !ready(c));
+      let out = "";
+      const zones = ZONES[k] && CITIES.filter(c => c.country === k).length > 8 ? ZONES[k] : null;
+      if (zones && rd.length > 3) {
+        const left = rd.slice();
+        for (const [name, ids] of zones) {
+          const z = ids.map(id => left.find(c => c.id === id)).filter(Boolean);
+          if (!z.length) continue;
+          z.forEach(c => left.splice(left.indexOf(c), 1));
+          out += `<div class="zone"><h3>${esc(name)}</h3><div class="cards">${z.map(card).join("")}</div></div>`;
+        }
+        if (left.length) out += `<div class="zone"><h3>More</h3><div class="cards">${left.map(card).join("")}</div></div>`;
+      } else if (rd.length) out += `<div class="cards">${rd.map(card).join("")}</div>`;
+      if (soon.length) out += `<div class="zone">${rd.length ? "<h3>Being drawn</h3>" : ""}<div class="cards rows">${soon.map(card).join("")}</div></div>`;
+      return out;
+    }
     const state = { country: "all", status: "all", q: new URLSearchParams(location.search).get("q") || "" };
     if (q) q.value = state.q;
 
@@ -174,7 +196,16 @@
       if (state.country !== "all") list = list.filter(c => c.country === state.country);
       if (state.status !== "all") list = list.filter(c => (state.status === "ready") === ready(c));
       const groups = countries.map(k => [k, sorted(list.filter(c => c.country === k))]).filter(g => g[1].length);
-      root.innerHTML = groups.map(([k, cs]) => `<section class="country"><h2>${esc(k)} <small>${cs.length} ${cs.length === 1 ? "city" : "cities"}</small></h2><div class="cards">${cs.map(card).join("")}</div></section>`).join("");
+      // countries with nothing ready yet share one short section, so five "being drawn" rows don't fill five screens
+      const withMaps = groups.filter(g => g[1].some(ready)), waiting = groups.filter(g => !g[1].some(ready));
+      const one = cs => `${cs.length} ${cs.length === 1 ? "city" : "cities"}`;
+      let html = withMaps.map(([k, cs]) => `<section class="country"><h2>${esc(k)} <small>${one(cs)}</small></h2>${countryBody(k, cs)}</section>`).join("");
+      if (waiting.length === 1 && !withMaps.length) html += `<section class="country"><h2>${esc(waiting[0][0])} <small>${one(waiting[0][1])}</small></h2>${countryBody(waiting[0][0], waiting[0][1])}</section>`;
+      else if (waiting.length) {
+        const cs = waiting.flatMap(g => g[1]);
+        html += `<section class="country"><h2>${withMaps.length ? "More countries" : "Coming soon"} <small>being drawn: ${esc(waiting.map(g => g[0]).join(", "))}</small></h2><div class="cards rows">${cs.map(card).join("")}</div></section>`;
+      }
+      root.innerHTML = html;
       none.hidden = list.length > 0;
       const dym = $("#didYouMean");
       if (dym) dym.innerHTML = list.length ? "" : didYouMean(suggest(state.q));
@@ -199,7 +230,7 @@
   /* ---------- city ---------- */
   function city() {
     const root = $("#cityRoot");
-    const id = (new URLSearchParams(location.search).get("c") || "").trim().toLowerCase();
+    const id = (document.body.dataset.city || new URLSearchParams(location.search).get("c") || "").trim().toLowerCase();
     const c = CITIES.find(x => x.id === id);
     if (!c) {
       document.title = "Map not found · Lookabout";
@@ -340,7 +371,7 @@ ${eat.length ? `<section class="band"><div class="wrap">
     $$("[data-dl]", root).forEach(a => a.addEventListener("click", () => track(`download-${c.id}-${a.dataset.dl}`)));
     const shareBtn = $("#shareBtn"), shareMsg = $("#shareMsg");
     shareBtn.addEventListener("click", async () => {
-      const url = location.href.split("#")[0];
+      const url = new URL(cityUrl(c), document.baseURI).href;
       const text = `Free printable ${c.name} map from Lookabout`;
       try {
         if (navigator.share) { await navigator.share({ title: document.title, text, url }); return; }

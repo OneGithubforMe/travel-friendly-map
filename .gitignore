@@ -4,3 +4,9 @@ test-results/
 tools/mapgen/data/
 tools/mapgen/out/
 __pycache__/
+# made by `npm run build` (and by the GitHub workflow before it publishes the site)
+maps/*/*.pdf
+maps/*/thumb.jpg
+maps/*/share.jpg
+maps/*/index.html
+assets/js/builds.js

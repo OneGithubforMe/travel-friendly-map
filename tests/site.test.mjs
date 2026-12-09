@@ -57,7 +57,7 @@ async function open(urlPath, opts = {}) {
 const brokenImages = page => page.$$eval("img", imgs => imgs.filter(i => i.complete && i.naturalWidth === 0 && i.getAttribute("src")).map(i => i.getAttribute("src")));
 
 console.log("Every page, phone to desktop");
-const pagesToCheck = ["", "index.html", "maps.html", "how.html", "404.html", ...cities.map(c => `city.html?c=${c.id}`), "city.html?c=nowhere", "city.html"];
+const pagesToCheck = ["", "index.html", "maps.html", "how.html", "404.html", ...cities.map(c => `city.html?c=${c.id}`), ...readyCities.map(c => `maps/${c.id}/`), "city.html?c=nowhere", "city.html"];
 for (const w of [320, 360, 390, 768, 1024, 1440]) {
   await test(`all pages: no errors, no sideways scroll, one heading at ${w}px`, async () => {
     for (const p of pagesToCheck) {
@@ -105,7 +105,7 @@ await test("map cards: ready first, at most 6, link to their city page", async (
   const ids = await page.$$eval("#homeCards .card", cs => cs.map(c => c.dataset.id));
   const firstSoon = await page.$$eval("#homeCards .card", cs => cs.findIndex(c => c.classList.contains("soon")));
   await page.click(`#homeCards .card[data-id="${J.id}"]`);
-  await page.waitForURL(u => u.search === `?c=${J.id}`);
+  await page.waitForURL(u => u.pathname.endsWith(`/maps/${J.id}/`));
   await close();
   assert(ids.length === Math.min(6, cities.length), `${ids.length} cards`);
   assert(firstSoon === -1 || firstSoon >= readyCities.length, "a soon card comes before a ready one");
@@ -124,10 +124,10 @@ await test("map cards show small pictures, not the full drawings, and they load"
   assert(readyCities.length <= 6 || link === `See all ${readyCities.length} maps →`, `link says "${link}"`);
 });
 const findCases = [
-  [J.name, `city.html?c=${J.id}`],
-  [`  ${J.name.toUpperCase()}  `, `city.html?c=${J.id}`],
-  ["pink city", "city.html?c=jaipur"],
-  ["banaras", "city.html?c=varanasi"],
+  [J.name, `maps/${J.id}/`],
+  [`  ${J.name.toUpperCase()}  `, `maps/${J.id}/`],
+  ["pink city", "maps/jaipur/"],
+  ["banaras", "maps/varanasi/"],
   ["Lisboa", "city.html?c=lisbon"],
   ["India", "maps.html?q=India"]
 ];
@@ -179,8 +179,21 @@ await test("lists every city, grouped by country, with the right count", async (
   const count = await page.textContent("#mapsCount");
   await close();
   assert(n === cities.length, `${n} cards`);
-  assert(groups === new Set(cities.map(c => c.country)).size, `${groups} groups`);
+  const withMaps = new Set(readyCities.map(c => c.country)).size, waiting = new Set(soonCities.map(c => c.country).filter(k => !readyCities.some(c => c.country === k))).size;
+  assert(groups === withMaps + (waiting ? 1 : 0), `${groups} groups`);
   assert(count.startsWith(`${readyCities.length} map`), count);
+});
+await test("a big country is split into regions, in the order set in cities.js", async () => {
+  const zones = ctx.window.LOOKABOUT.zones || {};
+  const [k, list] = Object.entries(zones).find(([k]) => cities.filter(c => c.country === k).length > 8) || [];
+  if (!k) return;
+  const { page, close } = await open("maps.html");
+  const heads = await page.$$eval("#catalogue .country", (ss, k) => { const s = ss.find(x => x.querySelector("h2").textContent.startsWith(k)); return Array.from(s.querySelectorAll(".zone > h3")).map(h => h.textContent); }, k);
+  const firstZoneIds = await page.$$eval("#catalogue .zone:first-of-type .card", cs => cs.map(c => c.dataset.id));
+  await close();
+  const want = list.filter(z => z[1].some(id => readyCities.some(c => c.id === id))).map(z => z[0]);
+  assert(heads.slice(0, want.length).join("|") === want.join("|"), `zones: ${heads}`);
+  assert(firstZoneIds.join() === list[0][1].filter(id => readyCities.some(c => c.id === id)).join(), `first zone: ${firstZoneIds}`);
 });
 await test("country and status chips filter, and combine with search", async () => {
   const { page, close } = await open("maps.html");
@@ -224,6 +237,24 @@ for (const J of readyCities) await test(`${J.name}: title, facts, lists and both
   assert(title === `${J.name} map · Lookabout`, title);
   assert(eat === J.eat.length && shop === J.shop.length && rows === J.getting.length, `eat ${eat} shop ${shop} rows ${rows}`);
   assert(src === `maps/${J.id}/back.svg` && side === J.sides.back && pressed === "true", `back tab: ${src}`);
+});
+await test("each ready city has its own page with a link preview", async () => {
+  for (const c of readyCities) {
+    const { page, errors, close } = await open(`maps/${c.id}/`);
+    const title = await page.title(), h1 = await page.textContent("h1");
+    const og = await page.$eval('meta[property="og:image"]', m => m.getAttribute("content")).catch(() => "");
+    const ogt = await page.$eval('meta[property="og:title"]', m => m.getAttribute("content"));
+    const img = await page.$eval("#sideImg", i => i.decode().then(() => i.naturalWidth).catch(() => 0));
+    const a3 = await page.$eval('[data-dl="a3"]', a => a.href);
+    const res = await page.request.get(a3), share = await page.request.get(new URL(`maps/${c.id}/share.jpg`, BASE).href);
+    const skip = await page.$eval(".skip", a => a.href);
+    await close();
+    assert(title === `${c.name} map · Lookabout` && ogt === title && h1 === c.name, `${c.id}: ${title} / ${h1}`);
+    assert(/maps\/[a-z0-9-]+\/share\.jpg$/.test(og) && share.ok() && share.headers()["content-type"] === "image/jpeg", `${c.id}: preview picture ${og}`);
+    assert(img > 0 && res.ok() && a3.endsWith(`/maps/${c.id}/${c.id}-a3.pdf`), `${c.id}: map or PDF missing (${a3})`);
+    assert(skip.endsWith(`/maps/${c.id}/#main`), `${c.id}: skip link goes to ${skip}`);
+    assert(!errors.length, `${c.id}: ${errors.join("; ")}`);
+  }
 });
 await test("download buttons say how big the PDFs are", async () => {
   const { page, close } = await open(`city.html?c=${J.id}`);
@@ -307,7 +338,7 @@ await test("share copies the link when the phone share sheet isn't there", async
   await page.waitForFunction(() => document.querySelector("#shareMsg").textContent.length > 0);
   const msg = await page.textContent("#shareMsg"), clip = await page.evaluate(() => navigator.clipboard.readText());
   await close();
-  assert(/copied/.test(msg) && clip.endsWith(`city.html?c=${J.id}`), `${msg} / ${clip}`);
+  assert(/copied/.test(msg) && clip.endsWith(`/maps/${J.id}/`), `${msg} / ${clip}`);
 });
 await test(`a coming-soon city (${S.name}) shows "being drawn" and no downloads`, async () => {
   const { page, close } = await open(`city.html?c=${S.id}`);

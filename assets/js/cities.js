@@ -9,6 +9,17 @@
 window.LOOKABOUT = {
   // shown first on the home page (most-visited first); the rest of the ready maps follow
   featured: ["jaipur", "varanasi", "delhi", "agra", "rishikesh", "goa-north"],
+  // the all-maps page splits a country into these groups, in this order, once it has more than 8 cities
+  zones: {
+    India: [
+      ["Delhi & the north", ["delhi", "agra", "varanasi", "amritsar"]],
+      ["Rajasthan", ["jaipur", "udaipur", "jodhpur", "jaisalmer", "pushkar"]],
+      ["The mountains", ["rishikesh", "mcleodganj", "manali", "leh"]],
+      ["Mumbai & Goa", ["mumbai", "goa-north", "panjim"]],
+      ["The south", ["hampi", "fortkochi", "varkala", "pondicherry"]],
+      ["Kolkata & the east", ["kolkata"]]
+    ]
+  },
   cities: [
     {
       id: "jaipur", name: "Jaipur", country: "India", region: "Rajasthan", status: "ready", checked: "draft",

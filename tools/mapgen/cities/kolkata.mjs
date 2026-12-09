@@ -10,7 +10,7 @@ export default {
     maxStreets: 16,
   },
   back: {
-    c: [88.3532, 22.5565], km: 1.6,
+    c: [88.3524, 22.5575], km: 1.38,
     title: 'Sudder & Park Street',
     sub: 'Backpacker guesthouses, New Market and the old restaurants of Park Street.',
     areas: [{ t: 'SUDDER STREET', at: [88.3525, 22.5585], size: 10 }],

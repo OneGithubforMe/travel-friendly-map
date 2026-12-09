@@ -8,7 +8,7 @@ export default {
     maxStreets: 14,
   },
   back: {
-    c: [77.5830, 34.1645], km: 1.3,
+    c: [77.5847, 34.1640], km: 0.9,
     title: 'Main Bazaar close-up',
     sub: 'The bazaar, Fort Road cafes and the old town under Leh Palace.',
     areas: [{ t: 'OLD TOWN', at: [77.5870, 34.1665], size: 11 }],

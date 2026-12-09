@@ -50,22 +50,22 @@ for (const c of cities) {
   }
   for (const size of ["a3", "a4"]) {
     const f = path.join(root, "maps", c.id, `${c.id}-${size}.pdf`);
-    if (!existsSync(f)) fail(c, `missing maps/${c.id}/${c.id}-${size}.pdf (run npm run pdfs)`);
+    if (!existsSync(f)) fail(c, `missing maps/${c.id}/${c.id}-${size}.pdf (run npm run build)`);
     else {
       if (statSync(f).size < 20000) fail(c, `${c.id}-${size}.pdf looks empty`);
       // file times change on every git checkout, so compare the drawings' content with what the PDFs were made from
       const b = builds[c.id];
-      if (!b) fail(c, `not in assets/js/builds.js (run npm run pdfs -- ${c.id})`);
+      if (!b) fail(c, `not in assets/js/builds.js (run npm run build)`);
       else {
         for (const side of ["front", "back"]) {
           const svg = path.join(root, "maps", c.id, `${side}.svg`);
-          if (existsSync(svg) && sha(svg) !== b[side]) fail(c, `${c.id}-${size}.pdf was made from an older ${side}.svg (run npm run pdfs -- ${c.id})`);
+          if (existsSync(svg) && sha(svg) !== b[side]) fail(c, `${c.id}-${size}.pdf was made from an older ${side}.svg (run npm run build)`);
         }
-        if (Math.abs(statSync(f).size / 1024 - b[size]) > 2) fail(c, `builds.js says ${size} is ${b[size]} KB but the PDF is ${Math.round(statSync(f).size / 1024)} KB (run npm run pdfs -- ${c.id})`);
+        if (Math.abs(statSync(f).size / 1024 - b[size]) > 2) fail(c, `builds.js says ${size} is ${b[size]} KB but the PDF is ${Math.round(statSync(f).size / 1024)} KB (run npm run build)`);
       }
     }
   }
-  if (!existsSync(path.join(root, "maps", c.id, "thumb.jpg"))) fail(c, `missing maps/${c.id}/thumb.jpg (run npm run pdfs -- ${c.id})`);
+  if (!existsSync(path.join(root, "maps", c.id, "thumb.jpg"))) fail(c, `missing maps/${c.id}/thumb.jpg (run npm run build)`);
   (c.eat || []).forEach((e, i) => {
     if (e.n !== i + 1) fail(c, `eat numbers must run 1, 2, 3…: item ${i + 1} is ${e.n}`);
     if (!e.name) fail(c, `eat ${i + 1} has no name`);
@@ -77,6 +77,11 @@ for (const c of cities) {
   (c.getting || []).forEach((r, i) => { if (!Array.isArray(r) || r.length !== 3 || r.some(x => !x)) fail(c, `getting row ${i + 1} must be [to, how, time]`); });
 }
 if (!cities.some(c => c.status === "ready")) fail(null, "at least one city must be ready");
+for (const [country, zones] of Object.entries(ctx.window.LOOKABOUT.zones || {})) {
+  const inZones = zones.flatMap(z => z[1]);
+  inZones.forEach(id => { if (!cities.some(c => c.id === id && c.country === country)) fail(null, `zone list for ${country} names "${id}", which is not a city there`); });
+  cities.filter(c => c.country === country && !inZones.includes(c.id)).forEach(c => fail(c, `add it to a zone for ${country} in cities.js (zones)`));
+}
 (ctx.window.LOOKABOUT.featured || []).forEach(id => { if (!cities.some(c => c.id === id && c.status === "ready")) fail(null, `featured "${id}" is not a ready city`); });
 
 if (problems.length) { console.log(`Data check: ${problems.length} problem(s)`); problems.forEach(p => console.log("  ✗ " + p)); process.exit(1); }

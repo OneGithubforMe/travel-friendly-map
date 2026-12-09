@@ -107,6 +107,18 @@ a.card:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:5px 6px 0 rgba
 .country{margin-top:34px}
 .country h2{font-size:26px;margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
 .country h2 small{font-size:15px;font-weight:400;font-style:italic;color:var(--mute)}
+.zone{margin-top:22px}
+.zone .cards:not(.rows){grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px}
+.zone .card h3{font-size:22px}
+.zone>h3{font-size:19px;color:var(--tan-ink);margin-bottom:12px;font-weight:400;font-style:italic}
+/* maps being drawn: short rows at every width */
+.cards.rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.cards.rows .card.soon{flex-direction:row}
+.cards.rows .card.soon .pic{width:92px;flex:none;aspect-ratio:auto;border-bottom:0;border-right:1.5px solid var(--ink)}
+.cards.rows .card.soon .pic .tag{display:none}
+.cards.rows .card.soon .pic.blank .ini{font-size:24px;letter-spacing:1px}
+.cards.rows .card.soon h3{font-size:21px}
+.cards.rows .soonnote{display:block}
 .empty{padding:30px;text-align:center}
 
 /* story */

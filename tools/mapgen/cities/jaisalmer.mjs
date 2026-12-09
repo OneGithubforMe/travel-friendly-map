@@ -8,7 +8,7 @@ export default {
     maxStreets: 12,
   },
   back: {
-    c: [70.9140, 26.9135], km: 1.4,
+    c: [70.9130, 26.9128], km: 0.98,
     title: 'Fort & old town close-up',
     sub: 'A living fort: people still live inside. Walk the lanes, look up at the havelis.',
     areas: [{ t: 'SONAR QILA', sub: 'the golden fort', at: [70.9108, 26.9108], size: 12 }],

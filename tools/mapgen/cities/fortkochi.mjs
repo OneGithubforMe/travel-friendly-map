@@ -8,7 +8,7 @@ export default {
     maxStreets: 14,
   },
   back: {
-    c: [76.2425, 9.9650], km: 1.2,
+    c: [76.2414, 9.9656], km: 1.02,
     title: 'Fort Kochi close-up',
     sub: 'Old streets between the fishing nets, the churches and the parade ground.',
     off: [{ name: 'Mattancherry & Jew Town', at: [76.2593, 9.9575] }],
