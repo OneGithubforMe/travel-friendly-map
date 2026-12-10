@@ -84,6 +84,17 @@ for (const [country, zones] of Object.entries(ctx.window.LOOKABOUT.zones || {}))
 }
 (ctx.window.LOOKABOUT.featured || []).forEach(id => { if (!cities.some(c => c.id === id && c.status === "ready")) fail(null, `featured "${id}" is not a ready city`); });
 
+// width and height of a JPEG, from its first start-of-frame marker
+function jpegSize(buf) {
+  if (buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+  for (let i = 2; i + 9 < buf.length;) {
+    if (buf[i] !== 0xff) { i++; continue; }
+    const m = buf[i + 1], len = buf.readUInt16BE(i + 2);
+    if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+    i += 2 + len;
+  }
+  return null;
+}
 // picture maps: each listed city has its painting, and every name sits inside the picture
 const pctx = { window: {} };
 const picFile = path.join(root, "assets/js/pictures.js");
@@ -91,7 +102,14 @@ if (existsSync(picFile)) vm.runInNewContext(readFileSync(picFile, "utf8"), pctx)
 for (const [id, labels] of Object.entries(pctx.window.LOOKABOUT_PICTURES || {})) {
   const c = cities.find(x => x.id === id);
   if (!c || c.status !== "ready") fail({ id }, "has a picture map but is not a ready city");
-  if (!existsSync(path.join(root, "maps", id, "picture.jpg"))) fail({ id }, "pictures.js lists it but maps/" + id + "/picture.jpg is missing");
+  const jpg = path.join(root, "maps", id, "picture.jpg");
+  if (!existsSync(jpg)) fail({ id }, "pictures.js lists it but maps/" + id + "/picture.jpg is missing");
+  else {
+    // names are placed in % of a 4:3 picture shown with object-fit: cover, so any other shape would move them all
+    const d = jpegSize(readFileSync(jpg));
+    if (!d) fail({ id }, "picture.jpg is not a JPEG");
+    else if (Math.abs(d.w / d.h - 4 / 3) > 0.01 || d.w < 1200) fail({ id }, `picture.jpg is ${d.w} x ${d.h}: it must be 4:3 and at least 1200 wide (about 1600 x 1200)`);
+  }
   if (!Array.isArray(labels) || !labels.length) fail({ id }, "picture map has no names");
   (labels || []).forEach(l => {
     if (!l.t || !(l.x >= 0 && l.x <= 100 && l.y >= 0 && l.y <= 100)) fail({ id }, `picture name ${JSON.stringify(l)} must have text and x, y between 0 and 100`);

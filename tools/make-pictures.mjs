@@ -2,7 +2,7 @@
 //   maps/<id>/<id>-picture.jpg      the painting with its names written on and a title strip
 //   maps/<id>/<id>-picture-a3.pdf   the same as an A3 landscape poster
 // The names are laid on by assets/js/picture.js, the same code the city page uses, so both look the same.
-// It adds the file sizes to assets/js/builds.js (picJpg, picA3), shown on the download buttons.
+// It adds the file sizes to assets/js/builds.js (picJpg, picA3), shown on the download buttons, and versions (pic, picDl).
 // Run from the repository root, after tools/make-pdfs.mjs:  node tools/make-pictures.mjs [id ...]
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
@@ -70,7 +70,9 @@ for (const [id, labels] of Object.entries(pictures)) {
   await p.pdf({ path: pdf, width: "420mm", height: "297mm", printBackground: true, pageRanges: "1" });
   await p.close();
   // pic: short SHA-1 of the painting, added to its address on the page so a repainted city is never shown from an old cache
-  builds[id] = { ...(builds[id] || {}), pic: createHash("sha1").update(readFileSync(path.join(root, imgFile))).digest("hex").slice(0, 10), picJpg: Math.round(statSync(jpg).size / 1024), picA3: Math.round(statSync(pdf).size / 1024) };
+  builds[id] = { ...(builds[id] || {}), pic: createHash("sha1").update(readFileSync(path.join(root, imgFile))).digest("hex").slice(0, 10),
+    // picDl: version of the downloads, which also change when a name is moved or drawn differently
+    picDl: createHash("sha1").update(readFileSync(path.join(root, imgFile))).update(JSON.stringify(labels)).update(script).update(css).update(c.name + (c.tagline || "")).digest("hex").slice(0, 10), picJpg: Math.round(statSync(jpg).size / 1024), picA3: Math.round(statSync(pdf).size / 1024) };
   console.log(`${id} picture: jpg ${builds[id].picJpg} KB, A3 ${builds[id].picA3} KB`);
   n++;
 }
