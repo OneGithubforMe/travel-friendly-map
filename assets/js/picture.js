@@ -10,8 +10,26 @@
 
   // Places each name beside its spot, trying below, above, right and left. Names keep clear of each other,
   // of the water names and of every place's dot; when no spot is free, the one that covers least is used.
+  // On a small screen names are as big as can be without clashing: 11 px if they fit, down to 9 px in a crowded picture.
   function layout(labels, W, H) {
-    const size = Math.max(9, W * 0.0175), wsize = size * 1.25, out = [];
+    let best;
+    // names close to an edge have the fewest free spots, so they usually choose first; in a crowded corner
+    // another order (left to right, top to bottom) can fit them all, so those are tried too
+    const edge = l => Math.min(l.x, 100 - l.x, l.y, 100 - l.y);
+    const orders = [(a, b) => edge(a) - edge(b), (a, b) => a.x - b.x, (a, b) => b.y - a.y];
+    for (const min of [11, 10, 9]) {
+      for (const order of orders) {
+        const res = place(labels, W, H, Math.max(min, W * 0.0175), order);
+        if (!best || res.clash < best.clash - 0.5) best = res;
+        if (best.clash <= 2) return best;
+      }
+    }
+    return best;
+  }
+
+  function place(labels, W, H, size, order) {
+    const wsize = size * 1.25, out = [];
+    out.clash = 0;
     const area = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const places = labels.filter(l => l.k !== "w"), r0 = size * 0.4;
     // every dot is taken first, so no name covers another place's spot
@@ -27,12 +45,11 @@
       for (let i = 0; i < n; i++) { const f = (i + 0.5) / n - 0.5; placed.push({ x: px + f * w * Math.cos(a) - h / 2, y: py + f * w * Math.sin(a) - h / 2, w: h, h }); }
       out.push({ ...l, px, py, size: wsize, anchor: "c" });
     }
-    // names close to an edge have the fewest free spots, so they choose first
-    const edge = l => Math.min(l.x, 100 - l.x, l.y, 100 - l.y);
-    for (const l of places.slice().sort((a, b) => edge(a) - edge(b))) {
+    for (const l of places.slice().sort(order)) {
       const px = l.x / 100 * W, py = l.y / 100 * H, w = width(l.t, size) + 6, h = size * 1.15, g = size * 0.5;
       const tries = [[px - w / 2, py + g], [px - w / 2, py - g - h], [px + g, py - h / 2], [px - g - w, py - h / 2], [px + g * 0.6, py + g * 0.3], [px - g * 0.6 - w, py + g * 0.3], [px + g * 0.6, py - g * 0.3 - h], [px - g * 0.6 - w, py - g * 0.3 - h],
-        [px - w / 2, py + g + h], [px - w / 2, py - 2 * g - 2 * h]];
+        [px - w / 2, py + g + h], [px - w / 2, py - 2 * g - 2 * h],
+        [px - w * 0.2, py + g], [px - w * 0.8, py + g], [px - w * 0.2, py - g - h], [px - w * 0.8, py - g - h]];
       const own = { x: px - r0, y: py - r0, w: 2 * r0, h: 2 * r0 };
       let best = null, bestCost = Infinity;
       for (const [x0, y0] of tries) {
@@ -42,6 +59,7 @@
         if (cost <= 0) break;
       }
       placed.push(best);
+      out.clash += Math.max(0, bestCost - 1);
       out.push({ ...l, px: best.x + 3, py: best.y, size, anchor: "l", dot: [px, py] });
     }
     return out;
@@ -65,8 +83,14 @@
     box.appendChild(layer);
   }
 
+  // names are shown only once the painting has loaded: never floating on blank paper, nor over its alt text if it fails
   function watch(box, picture) {
     const go = () => draw(box, picture);
+    const img = box.querySelector("img");
+    if (img) {
+      const shown = () => box.classList.toggle("loaded", img.complete && img.naturalWidth > 0);
+      img.addEventListener("load", shown); img.addEventListener("error", shown); shown();
+    }
     (document.fonts && document.fonts.load ? document.fonts.load(`20px "Patrick Hand"`).catch(() => {}) : Promise.resolve()).then(go);
     if (window.ResizeObserver) new ResizeObserver(go).observe(box); else window.addEventListener("resize", go);
   }

@@ -40,6 +40,8 @@ for (const id of ids) {
     });
     return n;
   });
+  // a hand-drawn map with no #base group (Jaipur) would come out blank: make its reference by hand instead
+  if (kept < 0) { console.log(`${id}: skipped, its front.svg has no #base map group`); continue; }
   await page.screenshot({ path: path.join(outDir, `${id}.jpg`), type: "jpeg", quality: 85 });
   console.log(`${id}: ${kept} landmark icons`);
 }
