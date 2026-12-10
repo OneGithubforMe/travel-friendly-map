@@ -47,7 +47,7 @@ export const glyph = (k, x, y, s = 1) => `<g transform="translate(${x.toFixed(1)
 
 // ---------------- small icons ----------------
 const spotI = (x, y, s, col, inner) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="7.2" fill="${col}" stroke="#fff" stroke-width="1.1"/>${inner}</g>`;
-export const SPOT_NAME = { temple: 'Temple', museum: 'Museum', park: 'Park', gate: 'Old gate', ghat: 'Ghat', market: 'Market', view: 'Viewpoint', toilet: 'Toilet', water: 'Drinking water', pharmacy: 'Pharmacy', police: 'Police', hospital: 'Hospital', atm: 'ATM' };
+export const SPOT_NAME = { temple: 'Temple', museum: 'Museum', park: 'Park', gate: 'Old gate', ghat: 'Ghat', market: 'Market', sim: 'SIM shop', view: 'Viewpoint', toilet: 'Toilet', water: 'Drinking water', pharmacy: 'Pharmacy', police: 'Police', hospital: 'Hospital', atm: 'ATM' };
 export const ICON = {
   metro: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="7" fill="${C.metro}" stroke="#fff" stroke-width="1.2"/><text y="3.4" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="9" fill="#fff">M</text></g>`,
   rail: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><rect x="-8" y="-8" width="16" height="16" rx="3" fill="#7a4a2a"/><rect x="-4.5" y="-5" width="9" height="7" rx="1.5" fill="#fff"/><path d="M-3 5L-5 7M3 5L5 7" stroke="#fff" stroke-width="1.3"/></g>`,
@@ -69,6 +69,8 @@ export const ICON = {
   toilet: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><rect x="-7" y="-6" width="14" height="12" rx="2" fill="#4a7fa8"/><text y="3" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="6.6" fill="#fff">WC</text></g>`,
   water: (x, y, s = 1) => spotI(x, y, s, '#4a7fa8', `<path d="M0 -4.6Q3.6 0 3.6 1.4A3.6 3.6 0 0 1 -3.6 1.4Q-3.6 0 0 -4.6Z" fill="#fff"/>`),
   ropeway: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="8" fill="#2f6f8f"/><path d="M-6 -4.6L6 -1.4" stroke="#fff" stroke-width="1"/><path d="M0 -3V-1" stroke="#fff" stroke-width="1"/><rect x="-3.6" y="-1" width="7.2" height="6" rx="1.4" fill="#fff"/></g>`,
+  sim: (x, y, s = 1) => spotI(x, y, s, '#3d6f86', `<rect x="-3" y="-4.6" width="6" height="9.2" rx="1" fill="#fff"/><rect x="-1.6" y="-1" width="3.2" height="3" fill="#3d6f86"/>`),
+  start: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><path d="M0 0V-20" stroke="${C.ink}" stroke-width="1.6"/><path d="M0 -20H12L9 -16.5L12 -13H0Z" fill="${C.red}"/><circle r="2.4" fill="${C.ink}"/></g>`,
   stand: (x, y, s = 1, n = '') => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="6.4" fill="${C.ink}" stroke="#fff" stroke-width="1.2"/><text y="3.1" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="8.4" fill="#fff">${n}</text></g>`,
   view: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="7.5" fill="#b8860b"/><path d="M-5 0Q0 -5 5 0Q0 5 -5 0Z" fill="#fff"/><circle r="1.8" fill="#b8860b"/></g>`,
 };
@@ -176,6 +178,35 @@ export function resolve(IDX, e, bounds, log) {
   const far = best.slice(1, 4).filter(([, it]) => hav(it.c, pick.c) > 0.3).map(([s, it]) => `${it.n}@${hav(it.c, pick.c).toFixed(1)}km`);
   log.push(`  ${e.name || e.q} -> "${pick.n}" [${pick.cat}] ${c.map(v => v.toFixed(5)).join(',')} (${cl.length} agree)${far.length ? ' | other: ' + far.join('; ') : ''}`);
   return c;
+}
+
+// ---------------- walking route along real streets (shortest path on the street graph) ----------------
+export function walkRoute(D, stops, log) {
+  const lo = [Math.min(...stops.map(c => c[0])) - 0.01, Math.min(...stops.map(c => c[1])) - 0.01], hi = [Math.max(...stops.map(c => c[0])) + 0.01, Math.max(...stops.map(c => c[1])) + 0.01];
+  const adj = new Map(), pos = new Map(); const key = c => c[0].toFixed(5) + ',' + c[1].toFixed(5);
+  const H = (a, b) => hav(a, b) * 1000;
+  for (const st of D.streets) { if (st.s !== 'road' || st.g.t !== 'ln' || /motorway|trunk/.test(st.c)) continue; for (const l of st.g.c) { if (!l.some(c => c[0] > lo[0] && c[0] < hi[0] && c[1] > lo[1] && c[1] < hi[1])) continue;
+    for (let i = 1; i < l.length; i++) { const a = key(l[i - 1]), b = key(l[i]); pos.set(a, l[i - 1]); pos.set(b, l[i]); const d = H(l[i - 1], l[i]); (adj.get(a) || adj.set(a, []).get(a)).push([b, d]); (adj.get(b) || adj.set(b, []).get(b)).push([a, d]); } } }
+  // the data is lightly simplified, so some junction points went missing: join loose ends to the nearest street point within 15 m
+  const cell = k => { const c = pos.get(k); return Math.floor(c[0] / 0.0002) + ':' + Math.floor(c[1] / 0.0002); };
+  const grid = new Map(); for (const k of adj.keys()) (grid.get(cell(k)) || grid.set(cell(k), []).get(cell(k))).push(k);
+  for (const k of [...adj.keys()]) { if (adj.get(k).length !== 1) continue; const c = pos.get(k); const gx = Math.floor(c[0] / 0.0002), gy = Math.floor(c[1] / 0.0002); let b = null, bd = 15;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const k2 of grid.get((gx + dx) + ':' + (gy + dy)) || []) { if (k2 === k || adj.get(k).some(e => e[0] === k2)) continue; const d = H(c, pos.get(k2)); if (d < bd) { bd = d; b = k2; } }
+    if (b) { adj.get(k).push([b, bd]); adj.get(b).push([k, bd]); } }
+  // keep the biggest connected piece so every stop can reach every other
+  const comp = new Map(); let best = -1, bestN = 0, nc = 0;
+  for (const k of adj.keys()) { if (comp.has(k)) continue; const stck = [k]; comp.set(k, nc); let n = 0; while (stck.length) { const u = stck.pop(); n++; for (const [v] of adj.get(u)) if (!comp.has(v)) { comp.set(v, nc); stck.push(v); } } if (n > bestN) { bestN = n; best = nc; } nc++; }
+  const nodes = [...adj.keys()].filter(k => comp.get(k) === best);
+  const snap = c => { let b = null, bd = 1e9; for (const k of nodes) { const d = H(c, pos.get(k)); if (d < bd) { bd = d; b = k; } } if (bd > 80) log.push(`  !! route stop ${c} is ${Math.round(bd)} m from the nearest street`); return b; };
+  const legs = [];
+  for (let i = 1; i < stops.length; i++) {
+    const s0 = snap(stops[i - 1]), s1 = snap(stops[i]);
+    const dist = new Map([[s0, 0]]), prev = new Map(), done = new Set(); const q = [[0, s0]];
+    while (q.length) { q.sort((a, b) => a[0] - b[0]); const [d, u] = q.shift(); if (done.has(u)) continue; done.add(u); if (u === s1) break; for (const [v, w] of adj.get(u)) { const nd = d + w; if (nd < (dist.get(v) ?? 1e12)) { dist.set(v, nd); prev.set(v, u); q.push([nd, v]); } } }
+    const path = []; let u = s1; while (u) { path.unshift(pos.get(u)); if (u === s0) break; u = prev.get(u); }
+    legs.push({ pts: [stops[i - 1], ...path, stops[i]], m: dist.get(s1) || 0 });
+  }
+  return legs;
 }
 
 // ---------------- base map ----------------
@@ -458,12 +489,16 @@ export function build(city, D, outDir) {
   log.push('transport:'); const transit = (city.transit || []).map(s => ({ ...s, ll: R(s) })).filter(s => s.ll);
   log.push('services:'); const services = (city.services || []).map(s => ({ ...s, ll: R(s) })).filter(s => s.ll);
   log.push('spots:'); const spots = (city.spots || []).map(s => ({ ...s, ll: R(s) })).filter(s => s.ll);
+  const byName = n => [...sights, ...spots, ...transit].find(q => q.name === n);
+  let route = null;
+  if (city.route) { const pts = city.route.stops.map(n => (typeof n === 'string' ? byName(n)?.ll : n)); if (pts.every(Boolean)) { route = { ...city.route, legs: walkRoute(D, pts, log) }; route.km = route.legs.reduce((a, l) => a + l.m, 0) / 1000; log.push(`route: ${route.km.toFixed(2)} km, legs ${route.legs.map(l => Math.round(l.m)).join(', ')} m`); } else log.push('!! route: a stop was not found'); }
+  const water = city.toilets ? D.infra.filter(i => i.c === 'drinking_water' && i.g.t === 'pt').map(i => i.g.c) : [];
   const toilets = city.toilets ? D.infra.filter(i => i.c === 'toilets' && i.g.t === 'pt').map(i => i.g.c) : [];
   const autoATM = IDX.filter(it => /atm/i.test(it.cat) || (it.src === 'infra' && /atm/.test(it.cat)));
 
   const res = { food, shops, sights, hoods, beds, transit };
-  const front = drawFront(city, D, FP, { sights, hoods, beds, eatF, transit, services, autoATM, spots }, log);
-  const back = drawBack(city, D, BP, FP, { food, shops, sights, transit, services, autoATM, spots, toilets }, log);
+  const front = drawFront(city, D, FP, { sights, hoods, beds, eatF, transit, services, autoATM, spots, route }, log);
+  const back = drawBack(city, D, BP, FP, { food, shops, sights, transit, services, autoATM, spots, toilets, water, route }, log);
   if (outDir) {
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, 'front.svg'), front);
@@ -490,8 +525,9 @@ function drawFront(city, D, P, R, log) {
   const nKeys = 3 + new Set(R.transit.filter(t => t.front !== false).map(t => t.type)).size + new Set(R.services.map(s => s.type)).size + new Set((R.spots || []).filter(s => s.front !== false).map(s => s.kind)).size;
   const keyRows = Math.max(2, Math.ceil(Math.min(nKeys, 15) / 5));
   const legendH = 72 + hoodsShown.length * 25.5 + 64 + 14 + (keyRows - 2) * 22;
-  const FOUR = city.getting[0].length === 4;
-  const GW = (() => { const c1 = Math.max(...city.getting.map(r => tw(r[0], 9.4, { weight: 1 }))) + 8, c2 = Math.max(...city.getting.map(r => tw(r[1].replace(/\{\d\}/, ''), 8.6) * (/\{\d\}/.test(r[1]) ? 1.1 : 1) + (/\{\d\}/.test(r[1]) ? 22 : 0))) + 10, c3 = Math.max(...city.getting.map(r => tw(r[2], FOUR ? 9 : 8.6, FOUR ? { weight: 1 } : {}))) + (FOUR ? 10 : 0), c4 = FOUR ? Math.max(...city.getting.map(r => tw(r[3], 8.6))) : 0; const notes = Math.max(0, ...(city.gettingNote || []).map(l => tw(l, 8.6))); return { c1, c2, c3, w: Math.max(236, Math.ceil(14 + c1 + c2 + c3 + c4 + 14), Math.ceil(notes + 28)) }; })();
+  const FOUR = city.getting.some(r => r.length === 4);
+  const rowsT = city.getting.filter(r => r.length > 1);
+  const GW = (() => { const c1 = Math.max(...rowsT.map(r => tw(r[0], 9.4, { weight: 1 }))) + 8, c2 = Math.max(...rowsT.map(r => tw(r[1].replace(/\{\d\}/, ''), 8.6) * (/\{\d\}/.test(r[1]) ? 1.1 : 1) + (/\{\d\}/.test(r[1]) ? 22 : 0))) + 10, c3 = Math.max(...rowsT.map(r => tw(r[2], FOUR ? 9 : 8.6, FOUR ? { weight: 1 } : {}))) + (FOUR ? 10 : 0), c4 = FOUR ? Math.max(...rowsT.map(r => tw(r[3], 8.6))) : 0; const notes = Math.max(0, ...(city.gettingNote || []).map(l => tw(l, 8.6))); return { c1, c2, c3, w: Math.max(236, Math.ceil(14 + c1 + c2 + c3 + c4 + 14), Math.ceil(notes + 28)) }; })();
   const panels = [
     { id: 'legend', w: 350, h: legendH },
     { id: 'title', w: 276, h: 172 },
@@ -501,6 +537,8 @@ function drawFront(city, D, P, R, log) {
   const pos = placePanels(panels, dens, box, occ, city.front.panels || {});
   const ph = Object.fromEntries(panels.map(p => [p.id, p]));
 
+  let routeF = '';
+  if (R.route && city.route.front !== false) { routeF = drawRoute(R.route, P, occ, box, { w: 2.2 }); const [x, y] = P(R.route.legs[0].pts[0]); routeF += ICON.start(x, y, .9); occ.add([x - 3, y - 18, 14, 20], 'start'); }
   // 1) exact points first: transport, services, stays, must-eat, ATMs (icons only; labels later)
   const pinsTodo = []; let icons = '';
   const putIcon = (ll, draw, rad, label, o) => {
@@ -614,7 +652,7 @@ function drawFront(city, D, P, R, log) {
   const getting = `<g transform="translate(${gx} ${gy})"><rect width="${GW.w}" height="${gh}" rx="4" fill="${C.paper}" fill-opacity=".97" stroke="${C.ink}" stroke-width="1.2"/>
     ${T(14, 26, city.gettingTitle || 'Getting around', { size: 16, weight: 700, fill: C.red, halo: false })}${T(14, 42, city.gettingSub || 'times are rough', { size: 8.6, italic: true, fill: '#6d5c4d', halo: false })}
     ${FOUR ? `<g transform="translate(14 56)">${T(0, 0, 'To', { size: 7.6, fill: '#6d5c4d', halo: false, ls: 1 })}${T(GW.c1, 0, 'How', { size: 7.6, fill: '#6d5c4d', halo: false, ls: 1 })}${T(GW.c1 + GW.c2, 0, 'Fair price', { size: 7.6, fill: '#6d5c4d', halo: false, ls: 1 })}${T(GW.w - 28, 0, 'Time', { size: 7.6, fill: '#6d5c4d', anchor: 'end', halo: false, ls: 1 })}</g>` : ''}
-    ${city.getting.map((r, i) => { const [a, b, c, d] = r; const sub = (t, x, o) => { const m = /^(.*?)\s*\{(\d)\}\s*(.*)$/.exec(t); if (!m) return T(x, 0, t, o); const x2 = x + tw(m[1], o.size) * 1.1 + (m[1] ? 10 : 6); return (m[1] ? T(x, 0, m[1], o) : '') + ICON.stand(x2, -3, .78, m[2]) + T(x2 + 8, 0, m[3], o); }; return `<g transform="translate(14 ${62 + (FOUR ? 10 : 0) + i * 21})">${T(0, 0, a, { size: 9.4, weight: 700, halo: false })}${sub(b, GW.c1, { size: 8.6, halo: false })}${FOUR ? T(GW.c1 + GW.c2, 0, c, { size: 9, weight: 700, fill: C.red, halo: false }) + T(GW.w - 28, 0, d, { size: 8.6, anchor: 'end', italic: true, halo: false }) : T(GW.w - 28, 0, c, { size: 8.6, anchor: 'end', italic: true, halo: false })}<path d="M0 6H${GW.w - 28}" stroke="${C.grey}" stroke-width=".5"/></g>`; }).join('')}
+    ${city.getting.map((r, i) => { const [a, b, c, d] = r; if (r.length === 1) return `<g transform="translate(14 ${62 + (FOUR ? 10 : 0) + i * 21})">${T(0, 1, a.replace(/^#/, ''), { size: 10, italic: true, weight: 700, fill: C.red, halo: false })}</g>`; const sub = (t, x, o) => { const m = /^(.*?)\s*\{(\d)\}\s*(.*)$/.exec(t); if (!m) return T(x, 0, t, o); const x2 = x + tw(m[1], o.size) * 1.1 + (m[1] ? 10 : 6); return (m[1] ? T(x, 0, m[1], o) : '') + ICON.stand(x2, -3, .78, m[2]) + T(x2 + 8, 0, m[3], o); }; return `<g transform="translate(14 ${62 + (FOUR ? 10 : 0) + i * 21})">${T(0, 0, a, { size: 9.4, weight: 700, halo: false })}${sub(b, GW.c1, { size: 8.6, halo: false })}${FOUR ? T(GW.c1 + GW.c2, 0, c, { size: 9, weight: 700, fill: C.red, halo: false }) + T(GW.w - 28, 0, d, { size: 8.6, anchor: 'end', italic: true, halo: false }) : T(GW.w - 28, 0, c, { size: 8.6, anchor: 'end', italic: true, halo: false })}<path d="M0 6H${GW.w - 28}" stroke="${C.grey}" stroke-width=".5"/></g>`; }).join('')}
     ${(city.gettingNote || []).map((l, i) => T(14, 62 + (FOUR ? 10 : 0) + city.getting.length * 21 + 10 + i * 12, l, { size: 8.6, halo: false, italic: i === city.gettingNote.length - 1 && city.gettingNote.length > 2 })).join('')}</g>`;
   const scalePx = niceScale(P.mpp, 150);
   const compass = `<g transform="translate(${cx + 8} ${cy + 30})"><g transform="translate(14 0)"><path d="M0 -20L6 0L0 -4L-6 0Z" fill="${C.red}"/><path d="M0 20L6 0L0 4L-6 0Z" fill="none" stroke="${C.red}"/>${T(0, -22, 'N', { size: 11, weight: 700, anchor: 'middle', fill: C.red })}</g>
@@ -628,10 +666,27 @@ function drawFront(city, D, P, R, log) {
     ${(city.front.tint || []).map(t => `<path d="${pathD(t.poly.map(P), true)}" fill="url(#hatch)" opacity="${t.op || .6}"/>`).join('')}
     ${baseSVG(L, 1)}
     ${(city.front.tint || []).filter(t => t.edge).map(t => `<path d="${pathD(t.poly.map(P), true)}" fill="none" stroke="${C.red}" stroke-width="2" stroke-dasharray="7 4" opacity=".7"/>`).join('')}
-    ${waterSvg}${st.out}${areaSvg}${doodSvg}${hoodSvg}${lm}${icons}${pins}${arrows}
+    ${waterSvg}${st.out}${areaSvg}${doodSvg}${routeF}${hoodSvg}${lm}${icons}${pins}${arrows}
   </g>
   ${title}${legend}${getting}${compass}
 </svg>`;
+}
+
+function drawRoute(route, P, occ, box, o = {}) {
+  if (!route) return '';
+  const w = o.w || 3.4; let out = '';
+  const all = route.legs.map(l => l.pts.map(P));
+  out += all.map(q => `<path d="${pathD(q)}" fill="none" stroke="#fff" stroke-width="${w + 3}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`).join('');
+  out += all.map(q => `<path d="${pathD(q)}" fill="none" stroke="${C.red}" stroke-width="${w}" stroke-dasharray="${w * 0.1} ${w * 2.2}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  if (o.times) route.legs.forEach((l, i) => {
+    const q = all[i]; const tot = plen(q); if (tot < 40) return; let acc = 0, mx = q[0][0], my = q[0][1];
+    for (let j = 1; j < q.length; j++) { const d = Math.hypot(q[j][0] - q[j - 1][0], q[j][1] - q[j - 1][1]); if (acc + d >= tot / 2) { const t = (tot / 2 - acc) / d; mx = q[j - 1][0] + (q[j][0] - q[j - 1][0]) * t; my = q[j - 1][1] + (q[j][1] - q[j - 1][1]) * t; break; } acc += d; }
+    const min = Math.max(1, Math.round(l.m / 75)); const txt = `${min} min`; const tw2 = tw(txt, 9.5) + 10;
+    let pl = null; for (const [dx, dy] of [[0, 0], [0, -14], [0, 14], [18, 0], [-18, 0], [20, -16], [-20, 16]]) { const r = [mx + dx - tw2 / 2, my + dy - 8, tw2, 16]; if (!occ.hit(r) && inside(r, box)) { pl = r; break; } }
+    if (!pl) pl = [mx - tw2 / 2, my - 8, tw2, 16];
+    occ.add(pl, 'walk'); out += `<rect x="${pl[0].toFixed(1)}" y="${pl[1].toFixed(1)}" width="${tw2.toFixed(1)}" height="16" rx="8" fill="#fff" stroke="${C.red}" stroke-width="1"/>${T(pl[0] + tw2 / 2, pl[1] + 11.5, txt, { size: 9.5, anchor: 'middle', fill: C.red, weight: 700, halo: false })}`;
+  });
+  return out;
 }
 
 function niceScale(mpp, maxPx) {
@@ -678,6 +733,9 @@ function drawBack(city, D, P, FP, R, log) {
     const lab = pinLabel(occ, mbox, x, y, (t.label || t.name), { size: 10.5, weight: 700, fill: t.type === 'metro' ? '#9b2457' : t.type === 'boat' ? '#2f6f8f' : C.ink, gap: 14, haloW: 3.6 });
     tr += (ICON[t.type] || ICON.bus)(x, y, 1.4) + (t.n ? ICON.stand(x + 13, y - 12, 1.15, t.n) : '') + (lab || '');
   }
+  // walking route under everything else that is placed later; start flag
+  let routeSvg = '';
+  if (R.route) { routeSvg = drawRoute(R.route, P, occ, mbox, { w: 3.6, times: true }); const [x, y] = P(R.route.legs[0].pts[0]); occ.add([x - 4, y - 24, 18, 26], 'start'); routeSvg += ICON.start(x, y, 1.2) + (pinLabel(occ, mbox, x + 6, y - 18, 'Start here', { size: 11, weight: 700, fill: C.red, gap: 10, haloW: 3.6 }) || ''); }
   // small named places, services with names, toilets
   for (const sp of (R.spots || []).filter(t => t.back !== false && vis(t.ll))) {
     const [x, y] = P(sp.ll); occ.add([x - 9, y - 9, 18, 18], 'spot');
@@ -687,6 +745,8 @@ function drawBack(city, D, P, FP, R, log) {
   }
   const tch = [];
   for (const ll of (R.toilets || []).filter(vis)) { const p = P(ll); if (tch.length >= 8 || tch.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 70)) continue; if (occ.hit([p[0] - 9, p[1] - 8, 18, 16])) continue; tch.push(p); occ.add([p[0] - 9, p[1] - 8, 18, 16]); tr += ICON.toilet(p[0], p[1], 1.15); }
+  const wch = [];
+  for (const ll of (R.water || []).filter(vis)) { const p = P(ll); if (wch.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 60)) continue; if (occ.hit([p[0] - 9, p[1] - 9, 18, 18])) continue; wch.push(p); occ.add([p[0] - 9, p[1] - 9, 18, 18]); tr += ICON.water(p[0], p[1], 1.1); }
   if (R.toilets && R.toilets.length) log.push(`  toilets on close-up: ${tch.length}`);
   for (const s of R.services.filter(t => vis(t.ll))) { const [x, y] = P(s.ll); occ.add([x - 10, y - 10, 20, 20]); const lab = city.see && s.label !== '' ? pinLabel(occ, mbox, x, y, s.label || s.name, { size: 9, gap: 11, haloW: 3.2 }) : ''; tr += ICON[s.type](x, y, 1.2) + (lab || ''); }
   const atmPts = R.autoATM.filter(a => vis(a.c)).map(a => P(a.c)); const ch = [];
@@ -787,25 +847,29 @@ function drawBack(city, D, P, FP, R, log) {
   function panelV2() {
     const ex = [];
     let y = 96;
-    const eat = food.map((f, i) => { const col = i < Math.ceil(food.length / 2) ? 0 : 1, row = col ? i - Math.ceil(food.length / 2) : i; const xx = 24 + col * 214, yy = y + 30 + row * 21; const nm = f.short || f.name; if (tw(nm, 10.4, { weight: 1 }) > 112) log.push(`  !! eat name too long for two columns: "${nm}" (add short)`);
+    const eat = food.map((f, i) => { const col = i < Math.ceil(food.length / 2) ? 0 : 1, row = col ? i - Math.ceil(food.length / 2) : i; const xx = 24 + col * 214, yy = y + 28 + row * 20; const nm = f.short || f.name; if (tw(nm, 10.4, { weight: 1 }) > 112) log.push(`  !! eat name too long for two columns: "${nm}" (add short)`);
       return `${num(f.n, xx + 10, yy - 4, C.food)}${T(xx + 24, yy, nm, { size: 10.4, weight: 700, halo: false })}${T(xx + 156, yy, f.price, { size: 9.6, anchor: 'middle', halo: false, fill: '#8a4b12', weight: 700 })}${f.when.includes('d') ? sun(xx + 175, yy) : ''}${f.when.includes('n') ? moon(f.when.includes('d') ? xx + 186 : xx + 177, yy) : ''}${f.veg === true || f.veg === false ? leaf(f.veg, xx + 203, yy) : ''}`; }).join('');
     ex.push(lp(y, 'Eat & drink', city.priceKey) + eat);
-    y += 30 + Math.ceil(food.length / 2) * 21 + 12;
+    y += 28 + Math.ceil(food.length / 2) * 20 + 10;
     const see = R.seeList || [];
     ex.push(lp(y, city.seeTitle || 'See', city.seeSub || 'tickets per adult; checked online'));
-    see.forEach((e, i) => { const yy = y + 30 + i * 20; ex.push((e.n ? sq(e.n, 34, yy - 4) : `<rect x="25" y="${yy - 13}" width="18" height="18" rx="3" fill="none" stroke="${C.red}" stroke-width="1.2"/>${T(34, yy + 0.5, '›', { size: 12, anchor: 'middle', fill: C.red, halo: false, weight: 700 })}`) + T(52, yy, e.name, { size: 10.6, weight: 700, halo: false }) + T(52 + tw(e.name, 10.6, { weight: 1 }) + 8, yy, [e.price, e.hours, e.n ? '' : 'on the front'].filter(Boolean).join('  ·  '), { size: 9.4, italic: true, fill: '#5e4d40', halo: false })); if (tw(e.name, 10.6, { weight: 1 }) + 8 + tw([e.price, e.hours].filter(Boolean).join('  ·  '), 9.4) > 392) log.push(`  !! see line too long: ${e.name}`); });
-    y += 30 + see.length * 20 + 12;
+    see.forEach((e, i) => { const yy = y + 28 + i * 18.5; ex.push((e.n ? sq(e.n, 34, yy - 4) : `<rect x="25" y="${yy - 13}" width="18" height="18" rx="3" fill="none" stroke="${C.red}" stroke-width="1.2"/>${T(34, yy + 0.5, '›', { size: 12, anchor: 'middle', fill: C.red, halo: false, weight: 700 })}`) + T(52, yy, e.name, { size: 10.6, weight: 700, halo: false }) + T(52 + tw(e.name, 10.6, { weight: 1 }) + 8, yy, [e.price, e.hours, e.n ? '' : 'on the front'].filter(Boolean).join('  ·  '), { size: 9.4, italic: true, fill: '#5e4d40', halo: false })); if (tw(e.name, 10.6, { weight: 1 }) + 8 + tw([e.price, e.hours].filter(Boolean).join('  ·  '), 9.4) > 392) log.push(`  !! see line too long: ${e.name}`); });
+    y += 28 + see.length * 18.5 + 4;
+    if (R.route) { const mins = Math.round(R.route.km * 1000 / 75); const t1 = `${R.route.title}:`, t2 = `${R.route.km.toFixed(1)} km, about ${mins} min of walking`; ex.push(`<path d="M26 ${y + 2}H46" stroke="${C.red}" stroke-width="3.6" stroke-dasharray=".4 8" stroke-linecap="round"/>${T(52, y + 6, t1, { size: 10.6, weight: 700, fill: C.red, halo: false })}${T(52 + tw(t1, 10.6, { weight: 1 }) + 6, y + 6, t2, { size: 9.6, italic: true, halo: false })}${T(52, y + 21, R.route.note || '', { size: 9.4, italic: true, fill: '#5e4d40', halo: false })}`); y += 30; }
+    y += 8;
     if (shops.length) { ex.push(lp(y, city.shopTitle || 'Shop', city.shopSub || 'bargain with a smile; start at half')); shops.forEach((s, i) => { const xx = 24 + (i % 2) * 214, yy = y + 30 + Math.floor(i / 2) * 28; ex.push(`<rect x="${xx}" y="${yy - 13}" width="18" height="18" rx="3" fill="${C.shop}"/>${T(xx + 9, yy + 1, s.l, { size: 11, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}${T(xx + 24, yy - 2, s.name, { size: 10.6, weight: 700, halo: false })}${T(xx + 24, yy + 10, s.note, { size: 8.8, italic: true, fill: '#5e4d40', halo: false })}`); }); y += 30 + Math.ceil(shops.length / 2) * 28 + 6; }
     const tips = city.tips.slice(0, 4);
-    ex.push(lp(y, city.tipsTitle || 'Tips', '')); tips.forEach((t, i) => { const yy = y + 28 + i * 17; ex.push(`<circle cx="28" cy="${yy - 4}" r="2.4" fill="${C.red}"/>${T(38, yy, t, { size: 10, halo: false })}`); });
-    y += 28 + tips.length * 17 + 4;
-    const good = (city.good || []).slice(0, 3);
+    if (tips.length) ex.push(lp(y, city.tipsTitle || 'Tips', '')); tips.forEach((t, i) => { const yy = y + 28 + i * 17; ex.push(`<circle cx="28" cy="${yy - 4}" r="2.4" fill="${C.red}"/>${T(38, yy, t, { size: 10, halo: false })}`); });
+    if (tips.length) y += 28 + tips.length * 17 + 4;
+    const watch = city.watch || [];
+    if (watch.length) { ex.push(`<rect x="22" y="${y - 2}" width="426" height="${28 + watch.length * 15}" rx="4" fill="#fff6ef" stroke="#c0392b" stroke-width="1"/>${T(34, y + 17, city.watchTitle || 'Watch out', { size: 13.5, weight: 700, fill: '#c0392b', halo: false })}` + watch.map((t, i) => `<circle cx="38" cy="${y + 32 + i * 15}" r="2.2" fill="#c0392b"/>${T(46, y + 36 + i * 15, t, { size: 9.6, halo: false })}`).join('')); y += 28 + watch.length * 15 + 16; for (const t of watch) if (tw(t, 9.6) > 396) log.push(`  !! watch line too long: ${t}`); }
+    const good = (city.good || []).slice(0, 4);
     if (good.length) { ex.push(lp(y + 4, 'Good to know', '') + good.map((t, i) => T(24, y + 30 + i * 15, t, { size: 9.6, halo: false })).join('')); y += 30 + good.length * 15 + 6; }
     const keys = [['food', 'Eat', 1], ['see', 'See'], ['shop', 'Shop'], ['veg', 'Veg'], ['nonveg', 'Non-veg'], ['day', 'Day'], ['night', 'Night'], ['atm', 'ATM'], ['pharmacy', 'Pharmacy'], ['toilet', 'Toilet'], ['police', 'Police'], ...[...new Set(R.transit.map(t => t.type))].map(k => [k, { metro: 'Metro', bus: 'Bus stand', rail: 'Railway', boat: 'Boats', ropeway: 'Ropeway' }[k]]), ['stand', 'Stop in the fares table'], ...[...new Set((R.spots || []).map(s => s.kind))].filter(k => !['toilet', 'water'].includes(k)).map(k => [k, SPOT_NAME[k]])];
     const kd = (k, x, yy) => k === 'food' ? num(1, x, yy, C.food) : k === 'see' ? sq(1, x, yy) : k === 'shop' ? `<rect x="${x - 9}" y="${yy - 9}" width="18" height="18" rx="3" fill="${C.shop}"/>${T(x, yy + 4, 'A', { size: 11, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}` : k === 'veg' ? leaf(1, x, yy + 5) : k === 'nonveg' ? leaf(0, x, yy + 5) : k === 'day' ? sun(x, yy + 4) : k === 'night' ? moon(x, yy + 4) : k === 'stand' ? ICON.stand(x, yy, 1, 1) : ICON[k](x, yy, 1);
     let kx = 0, ky = 0; const kitems = [];
-    for (const [k, t] of keys) { const w = 26 + tw(t, 9.6); if (kx + w > 404) { kx = 0; ky += 22; } kitems.push(`${kd(k, 34 + kx, y + 20 + ky)}${T(46 + kx, y + 24 + ky, t, { size: 9.6, halo: false })}`); kx += w + 8; }
-    const kh = ky + 40;
+    for (const [k, t] of keys) { const w = 26 + tw(t, 9.6); if (kx + w > 404) { kx = 0; ky += 20; } kitems.push(`${kd(k, 34 + kx, y + 20 + ky)}${T(46 + kx, y + 24 + ky, t, { size: 9.6, halo: false })}`); kx += w + 8; }
+    const kh = ky + 36;
     ex.push(`<rect x="22" y="${y}" width="426" height="${kh}" rx="4" fill="${C.paper}" fill-opacity=".96" stroke="${C.ink}"/>${kitems.join('')}`);
     y += kh + 10;
     if (y > H - 70) log.push(`!! back panel overflows (${y.toFixed(0)} > ${H - 70}): shorten lists`);
@@ -830,7 +894,7 @@ function drawBack(city, D, P, FP, R, log) {
   <g clip-path="url(#bclip)">
     ${(city.back.tint || city.front.tint || []).map(t => `<path d="${pathD(t.poly.map(P), true)}" fill="url(#hatchb)" opacity="${t.op || .6}"/>`).join('')}
     ${baseSVG(L, 2.4)}
-    ${waterSvg}${st.out}${areaSvg}${dood}${sightSvg}${tr}${marks}${arrows}${scale}${card}
+    ${waterSvg}${st.out}${areaSvg}${dood}${routeSvg}${sightSvg}${tr}${marks}${arrows}${scale}${card}
   </g>
   ${city.see ? panelV2() : panel}
   ${T(W - 8, 12, `${city.status || 'Draft for checking'} · Map data © OpenStreetMap contributors, Overture Maps`, { size: 8.5, italic: true, anchor: 'end', fill: '#6d5c4d' })}
