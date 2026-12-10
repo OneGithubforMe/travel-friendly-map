@@ -46,6 +46,8 @@ export const GLYPH = {
 export const glyph = (k, x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})">${GLYPH[k] || GLYPH.temple}</g>`;
 
 // ---------------- small icons ----------------
+const spotI = (x, y, s, col, inner) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="7.2" fill="${col}" stroke="#fff" stroke-width="1.1"/>${inner}</g>`;
+export const SPOT_NAME = { temple: 'Temple', museum: 'Museum', park: 'Park', gate: 'Old gate', ghat: 'Ghat', market: 'Market', view: 'Viewpoint', toilet: 'Toilet', water: 'Drinking water', pharmacy: 'Pharmacy', police: 'Police', hospital: 'Hospital', atm: 'ATM' };
 export const ICON = {
   metro: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="7" fill="${C.metro}" stroke="#fff" stroke-width="1.2"/><text y="3.4" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="9" fill="#fff">M</text></g>`,
   rail: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><rect x="-8" y="-8" width="16" height="16" rx="3" fill="#7a4a2a"/><rect x="-4.5" y="-5" width="9" height="7" rx="1.5" fill="#fff"/><path d="M-3 5L-5 7M3 5L5 7" stroke="#fff" stroke-width="1.3"/></g>`,
@@ -57,6 +59,17 @@ export const ICON = {
   police: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><path d="M0 -8L7 -5V1Q7 6 0 8Q-7 6 -7 1V-5Z" fill="#2d3e70"/><text y="3" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="8" fill="#fff">P</text></g>`,
   bed: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="7.5" fill="${C.bed}"/><path d="M-4.5 3V-3.5M-4.5 1H4.5V3M-4.5 -0.5H4.5V1M-3 -1.6a1.3 1.3 0 1 0 0.01 0" stroke="#fff" stroke-width="1.3" fill="none"/></g>`,
   food: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="7.5" fill="${C.food}"/><path d="M-4 -1H4Q4 4 0 4Q-4 4 -4 -1Z M-2 -3Q-1 -5 -2 -6 M1 -3Q2 -5 1 -6" fill="#fff" stroke="#fff" stroke-width="0.9"/></g>`,
+  // small named places ("spots"): one round badge per kind, white symbol inside
+  temple: (x, y, s = 1) => spotI(x, y, s, '#9b2d30', `<path d="M-4 3.5H4V1.5H-4Z M-2.6 1.5Q-2.6 -2.5 0 -5Q2.6 -2.5 2.6 1.5Z" fill="#fff"/>`),
+  museum: (x, y, s = 1) => spotI(x, y, s, '#7a5230', `<path d="M-4.6 -1.6L0 -4.8L4.6 -1.6Z M-4 3.6H4V2.4H-4Z" fill="#fff"/><path d="M-3 -1V2M0 -1V2M3 -1V2" stroke="#fff" stroke-width="1.1"/>`),
+  park: (x, y, s = 1) => spotI(x, y, s, '#5d8a3a', `<circle cy="-1.6" r="3.2" fill="#fff"/><path d="M0 1V4.6" stroke="#fff" stroke-width="1.4"/>`),
+  gate: (x, y, s = 1) => spotI(x, y, s, '#9b2d30', `<path d="M-4.4 4V-3.4H4.4V4H2V0Q2 -1.8 0 -1.8Q-2 -1.8 -2 0V4Z" fill="#fff"/>`),
+  ghat: (x, y, s = 1) => spotI(x, y, s, '#2f6f8f', `<path d="M-4.6 4H4.6V2.4H2.8V0.8H1V-0.8H-1V0.8H-2.8V2.4H-4.6Z" fill="#fff"/><path d="M-4 -3Q-2 -4.4 0 -3T4 -3" stroke="#fff" fill="none" stroke-width="1"/>`),
+  market: (x, y, s = 1) => spotI(x, y, s, '#6a4c93', `<path d="M-4.6 -1.4H4.6L3.6 -4H-3.6Z" fill="#fff"/><path d="M-3.8 -1V3.8H3.8V-1" stroke="#fff" fill="none" stroke-width="1.1"/>`),
+  toilet: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><rect x="-7" y="-6" width="14" height="12" rx="2" fill="#4a7fa8"/><text y="3" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="6.6" fill="#fff">WC</text></g>`,
+  water: (x, y, s = 1) => spotI(x, y, s, '#4a7fa8', `<path d="M0 -4.6Q3.6 0 3.6 1.4A3.6 3.6 0 0 1 -3.6 1.4Q-3.6 0 0 -4.6Z" fill="#fff"/>`),
+  ropeway: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="8" fill="#2f6f8f"/><path d="M-6 -4.6L6 -1.4" stroke="#fff" stroke-width="1"/><path d="M0 -3V-1" stroke="#fff" stroke-width="1"/><rect x="-3.6" y="-1" width="7.2" height="6" rx="1.4" fill="#fff"/></g>`,
+  stand: (x, y, s = 1, n = '') => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="6.4" fill="${C.ink}" stroke="#fff" stroke-width="1.2"/><text y="3.1" text-anchor="middle" font-family="${SANS}" font-weight="700" font-size="8.4" fill="#fff">${n}</text></g>`,
   view: (x, y, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><circle r="7.5" fill="#b8860b"/><path d="M-5 0Q0 -5 5 0Q0 5 -5 0Z" fill="#fff"/><circle r="1.8" fill="#b8860b"/></g>`,
 };
 
@@ -355,7 +368,7 @@ function densityGrid(L, box, extraPts) {
 function placePanels(panels, dens, box, occ, fixed = {}) {
   const [x0, y0, w, h] = box; const out = {};
   for (const p of panels) {
-    if (fixed[p.id]) { const [x, y] = fixed[p.id]; out[p.id] = [x, y]; occ.add([x, y, p.w, p.h], 'panel'); continue; }
+    if (fixed[p.id]) { const x = Math.max(x0 + 4, Math.min(fixed[p.id][0], x0 + w - p.w - 4)), y = Math.max(y0 + 4, Math.min(fixed[p.id][1], y0 + h - p.h - 4)); out[p.id] = [x, y]; occ.add([x, y, p.w, p.h], 'panel'); continue; }
     let best = null;
     const xs = [], ys = [];
     for (let x = x0 + 8; x <= x0 + w - p.w - 8; x += 24) xs.push(x); xs.push(x0 + w - p.w - 8);
@@ -438,17 +451,19 @@ export function build(city, D, outDir) {
   log.push('neighbourhoods:'); const hoods = city.hoods.map((s, i) => ({ ...s, ll: R(s) })).filter(s => s.ll).map((s, i) => ({ ...s, n: i + 1 }));
   // only number what the close-up can show, so every list number is on the map
   const visB = s => { if (!s.ll) return false; const [x, y] = BP(s.ll); const ok = x > PX + 14 && x < W - 14 && y > 14 && y < H - 14; if (!ok) log.push(`  !! ${s.name} is outside the close-up: left off the list`); return ok; };
-  log.push('food:'); const food = city.food.map(s => ({ ...s, ll: R(s, BB) })).filter(visB).slice(0, 15).map((s, i) => ({ ...s, n: i + 1 }));
+  log.push('food:'); const food = city.food.map(s => ({ ...s, ll: R(s, BB) })).filter(visB).slice(0, city.see ? 24 : 15).map((s, i) => ({ ...s, n: i + 1 }));
   log.push('shops:'); const shops = (city.shops || []).map(s => ({ ...s, ll: R(s, BB) })).filter(visB).slice(0, 8).map((s, i) => ({ ...s, l: 'ABCDEFGH'[i] }));
   log.push('stays:'); const beds = (city.beds || []).map(s => ({ ...s, ll: R({ cat: 'hostel|lodging|hotel|guest|accommodation', ...s }) })).filter(s => s.ll);
   log.push('eat (front picks):'); const eatF = (city.frontFood || []).map(s => ({ ...s, ll: R({ ...s }) })).filter(s => s.ll);
   log.push('transport:'); const transit = (city.transit || []).map(s => ({ ...s, ll: R(s) })).filter(s => s.ll);
   log.push('services:'); const services = (city.services || []).map(s => ({ ...s, ll: R(s) })).filter(s => s.ll);
+  log.push('spots:'); const spots = (city.spots || []).map(s => ({ ...s, ll: R(s) })).filter(s => s.ll);
+  const toilets = city.toilets ? D.infra.filter(i => i.c === 'toilets' && i.g.t === 'pt').map(i => i.g.c) : [];
   const autoATM = IDX.filter(it => /atm/i.test(it.cat) || (it.src === 'infra' && /atm/.test(it.cat)));
 
   const res = { food, shops, sights, hoods, beds, transit };
-  const front = drawFront(city, D, FP, { sights, hoods, beds, eatF, transit, services, autoATM }, log);
-  const back = drawBack(city, D, BP, FP, { food, shops, sights, transit, services, autoATM }, log);
+  const front = drawFront(city, D, FP, { sights, hoods, beds, eatF, transit, services, autoATM, spots }, log);
+  const back = drawBack(city, D, BP, FP, { food, shops, sights, transit, services, autoATM, spots, toilets }, log);
   if (outDir) {
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, 'front.svg'), front);
@@ -472,12 +487,15 @@ function drawFront(city, D, P, R, log) {
   for (const s of R.sights) if (vis(s.ll)) { const [x, y] = P(s.ll); for (let i = -2; i <= 2; i++) pts.push([x + i * 20, y - 20, 25]); }
   const dens = densityGrid(L, box, pts);
   const hoodsShown = R.hoods;
-  const legendH = 72 + hoodsShown.length * 25.5 + 64 + 14;
-  const GW = (() => { const c1 = Math.max(...city.getting.map(r => tw(r[0], 9.4, { weight: 1 }))) + 8, c2 = Math.max(...city.getting.map(r => tw(r[1], 8.6))) + 8, c3 = Math.max(...city.getting.map(r => tw(r[2], 8.6))); const notes = Math.max(0, ...(city.gettingNote || []).map(l => tw(l, 8.6))); return { c1, c2, w: Math.max(236, Math.ceil(14 + c1 + c2 + c3 + 14), Math.ceil(notes + 28)) }; })();
+  const nKeys = 3 + new Set(R.transit.filter(t => t.front !== false).map(t => t.type)).size + new Set(R.services.map(s => s.type)).size + new Set((R.spots || []).filter(s => s.front !== false).map(s => s.kind)).size;
+  const keyRows = Math.max(2, Math.ceil(Math.min(nKeys, 15) / 5));
+  const legendH = 72 + hoodsShown.length * 25.5 + 64 + 14 + (keyRows - 2) * 22;
+  const FOUR = city.getting[0].length === 4;
+  const GW = (() => { const c1 = Math.max(...city.getting.map(r => tw(r[0], 9.4, { weight: 1 }))) + 8, c2 = Math.max(...city.getting.map(r => tw(r[1].replace(/\{\d\}/, ''), 8.6) * (/\{\d\}/.test(r[1]) ? 1.1 : 1) + (/\{\d\}/.test(r[1]) ? 22 : 0))) + 10, c3 = Math.max(...city.getting.map(r => tw(r[2], FOUR ? 9 : 8.6, FOUR ? { weight: 1 } : {}))) + (FOUR ? 10 : 0), c4 = FOUR ? Math.max(...city.getting.map(r => tw(r[3], 8.6))) : 0; const notes = Math.max(0, ...(city.gettingNote || []).map(l => tw(l, 8.6))); return { c1, c2, c3, w: Math.max(236, Math.ceil(14 + c1 + c2 + c3 + c4 + 14), Math.ceil(notes + 28)) }; })();
   const panels = [
     { id: 'legend', w: 350, h: legendH },
     { id: 'title', w: 276, h: 172 },
-    { id: 'getting', w: GW.w, h: 64 + city.getting.length * 21 + 16 + (city.gettingNote || []).length * 12 + 10 },
+    { id: 'getting', w: GW.w, h: 64 + (FOUR ? 10 : 0) + city.getting.length * 21 + 16 + (city.gettingNote || []).length * 12 + 10 },
     { id: 'compass', w: 190, h: 52 },
   ];
   const pos = placePanels(panels, dens, box, occ, city.front.panels || {});
@@ -491,7 +509,8 @@ function drawFront(city, D, P, R, log) {
     occ.add([x - rad, y - rad, rad * 2, rad * 2], 'icon'); icons += draw(x, y);
     if (label) pinsTodo.push([x, y, label, o]);
   };
-  for (const t of R.transit.filter(t => t.front !== false && vis(t.ll))) putIcon(t.ll, (x, y) => (ICON[t.type] || ICON.bus)(x, y), 8, t.label || t.name, { size: 8.6, fill: t.type === 'metro' ? '#9b2457' : t.type === 'boat' ? '#2f6f8f' : C.ink });
+  for (const t of R.transit.filter(t => t.front !== false && vis(t.ll))) putIcon(t.ll, (x, y) => (ICON[t.type] || ICON.bus)(x, y) + (t.n ? (occ.add([x + 4, y - 16, 13, 13], 'stand'), ICON.stand(x + 10.5, y - 9.5, .9, t.n)) : ''), 8, t.label || t.name, { size: 8.6, fill: t.type === 'metro' ? '#9b2457' : t.type === 'boat' ? '#2f6f8f' : C.ink });
+  for (const s of (R.spots || []).filter(t => t.front !== false && vis(t.ll))) putIcon(s.ll, (x, y) => ICON[s.kind](x, y, .82), 6.5, s.label || s.name, { size: 8, fill: s.kind === 'park' ? '#3f6a22' : s.kind === 'ghat' ? '#2f5f78' : '#5a3a2a', italic: s.kind === 'park' });
   for (const s of R.services.filter(t => t.front !== false && vis(t.ll))) putIcon(s.ll, (x, y) => ICON[s.type](x, y, .85), 7, s.label === '' ? '' : (s.label || s.name), { size: 8.2 });
   for (const s of R.beds) { if (!vis(s.ll)) { log.push(`  stay ${s.name} outside front view`); continue; } putIcon(s.ll, (x, y) => ICON.bed(x, y, .8), 7, s.label || s.name, { size: 8.2, fill: '#5a3e80' }); }
   for (const s of R.eatF) { if (!vis(s.ll)) { log.push(`  must-eat ${s.name} outside front view`); continue; } putIcon(s.ll, (x, y) => ICON.food(x, y, .8), 7, s.label || s.name, { size: 8.2, fill: '#8a4b12' }); }
@@ -584,18 +603,19 @@ function drawFront(city, D, P, R, log) {
     <path d="M40 116H236" stroke="${C.tan}" stroke-dasharray="1 4" stroke-width="2" stroke-linecap="round"/>
     ${T(138, 134, 'Fold it, scribble on it, keep it.', { size: 10.5, anchor: 'middle', halo: false })}
     ${T(138, 150, city.turnOver || 'Turn over for the close-up and food list', { size: 9, anchor: 'middle', italic: true, fill: '#6d5c4d', halo: false })}</g>`;
-  const legendKeys = [['bed', 'Hostel'], ['food', 'Must-eat'], ['atm', 'ATM'], ...[...new Set(R.transit.filter(t => t.front !== false).map(t => t.type))].map(k => [k, { metro: 'Metro', bus: 'Bus stand', rail: 'Railway', boat: 'Boats' }[k]]), ...[...new Set(R.services.map(s => s.type))].map(k => [k, { pharmacy: 'Pharmacy', hospital: 'Hospital', police: 'Police', view: 'Viewpoint' }[k]])].slice(0, 10);
+  const legendKeys = [['bed', 'Hostel'], ['food', 'Must-eat'], ['atm', 'ATM'], ...[...new Set(R.transit.filter(t => t.front !== false).map(t => t.type))].map(k => [k, { metro: 'Metro', bus: 'Bus stand', rail: 'Railway', boat: 'Boats', ropeway: 'Ropeway' }[k]]), ...[...new Set(R.services.map(s => s.type))].map(k => [k, { pharmacy: 'Pharmacy', hospital: 'Hospital', police: 'Police', view: 'Viewpoint' }[k]]), ...[...new Set((R.spots || []).filter(s => s.front !== false).map(s => s.kind))].map(k => [k, SPOT_NAME[k]])].slice(0, 15);
   const legend = `<g transform="translate(${lx} ${ly})"><rect width="350" height="${legendH}" rx="4" fill="${C.paper}" fill-opacity=".97" stroke="${C.ink}" stroke-width="1.2"/>
     ${T(16, 28, 'Neighbourhoods', { size: 17, weight: 700, fill: C.red, halo: false })}${T(334, 28, 'numbers match the map', { size: 9, italic: true, anchor: 'end', fill: '#6d5c4d', halo: false })}
     ${hoodsShown.map((h, i) => `<g transform="translate(16 ${54 + i * 25.5})"><circle cx="8" cy="0" r="8" fill="${C.tan}"/>${T(8, 3.5, h.n, { size: 9.5, anchor: 'middle', weight: 700, fill: '#fff', halo: false })}${T(24, 0, h.name, { size: 11, weight: 700, halo: false })}${T(24, 11, h.line, { size: 9, italic: true, fill: '#5e4d40', halo: false })}</g>`).join('')}
-    <path d="M14 ${legendH - 78}H336" stroke="${C.ink}" stroke-width=".5"/>
+    <path d="M14 ${legendH - 78 - (keyRows - 2) * 22}H336" stroke="${C.ink}" stroke-width=".5"/>
     ${T(175, legendH - 8, `${city.status || 'Draft for checking'} · Map data © OpenStreetMap contributors, Overture Maps`, { size: 7.6, italic: true, fill: '#6d5c4d', anchor: 'middle', halo: false })}
-    ${legendKeys.map(([k, t], i) => `<g transform="translate(${26 + (i % 5) * 66} ${legendH - 56 + Math.floor(i / 5) * 22})">${ICON[k](0, 0, .85)}${T(11, 3.5, t, { size: 8.8, halo: false })}</g>`).join('')}</g>`;
+    ${legendKeys.map(([k, t], i) => `<g transform="translate(${26 + (i % 5) * 66} ${legendH - 56 - (keyRows - 2) * 22 + Math.floor(i / 5) * 22})">${ICON[k](0, 0, .85)}${T(11, 3.5, t, { size: 8.8, halo: false })}</g>`).join('')}</g>`;
   const gh = ph.getting.h;
   const getting = `<g transform="translate(${gx} ${gy})"><rect width="${GW.w}" height="${gh}" rx="4" fill="${C.paper}" fill-opacity=".97" stroke="${C.ink}" stroke-width="1.2"/>
-    ${T(14, 26, 'Getting around', { size: 16, weight: 700, fill: C.red, halo: false })}${T(14, 42, city.gettingSub || 'times are rough', { size: 8.6, italic: true, fill: '#6d5c4d', halo: false })}
-    ${city.getting.map(([a, b, c], i) => `<g transform="translate(14 ${62 + i * 21})">${T(0, 0, a, { size: 9.4, weight: 700, halo: false })}${T(GW.c1, 0, b, { size: 8.6, halo: false })}${T(GW.w - 28, 0, c, { size: 8.6, anchor: 'end', italic: true, halo: false })}<path d="M0 6H${GW.w - 28}" stroke="${C.grey}" stroke-width=".5"/></g>`).join('')}
-    ${(city.gettingNote || []).map((l, i) => T(14, 62 + city.getting.length * 21 + 10 + i * 12, l, { size: 8.6, halo: false, italic: i === city.gettingNote.length - 1 && city.gettingNote.length > 2 })).join('')}</g>`;
+    ${T(14, 26, city.gettingTitle || 'Getting around', { size: 16, weight: 700, fill: C.red, halo: false })}${T(14, 42, city.gettingSub || 'times are rough', { size: 8.6, italic: true, fill: '#6d5c4d', halo: false })}
+    ${FOUR ? `<g transform="translate(14 56)">${T(0, 0, 'To', { size: 7.6, fill: '#6d5c4d', halo: false, ls: 1 })}${T(GW.c1, 0, 'How', { size: 7.6, fill: '#6d5c4d', halo: false, ls: 1 })}${T(GW.c1 + GW.c2, 0, 'Fair price', { size: 7.6, fill: '#6d5c4d', halo: false, ls: 1 })}${T(GW.w - 28, 0, 'Time', { size: 7.6, fill: '#6d5c4d', anchor: 'end', halo: false, ls: 1 })}</g>` : ''}
+    ${city.getting.map((r, i) => { const [a, b, c, d] = r; const sub = (t, x, o) => { const m = /^(.*?)\s*\{(\d)\}\s*(.*)$/.exec(t); if (!m) return T(x, 0, t, o); const x2 = x + tw(m[1], o.size) * 1.1 + (m[1] ? 10 : 6); return (m[1] ? T(x, 0, m[1], o) : '') + ICON.stand(x2, -3, .78, m[2]) + T(x2 + 8, 0, m[3], o); }; return `<g transform="translate(14 ${62 + (FOUR ? 10 : 0) + i * 21})">${T(0, 0, a, { size: 9.4, weight: 700, halo: false })}${sub(b, GW.c1, { size: 8.6, halo: false })}${FOUR ? T(GW.c1 + GW.c2, 0, c, { size: 9, weight: 700, fill: C.red, halo: false }) + T(GW.w - 28, 0, d, { size: 8.6, anchor: 'end', italic: true, halo: false }) : T(GW.w - 28, 0, c, { size: 8.6, anchor: 'end', italic: true, halo: false })}<path d="M0 6H${GW.w - 28}" stroke="${C.grey}" stroke-width=".5"/></g>`; }).join('')}
+    ${(city.gettingNote || []).map((l, i) => T(14, 62 + (FOUR ? 10 : 0) + city.getting.length * 21 + 10 + i * 12, l, { size: 8.6, halo: false, italic: i === city.gettingNote.length - 1 && city.gettingNote.length > 2 })).join('')}</g>`;
   const scalePx = niceScale(P.mpp, 150);
   const compass = `<g transform="translate(${cx + 8} ${cy + 30})"><g transform="translate(14 0)"><path d="M0 -20L6 0L0 -4L-6 0Z" fill="${C.red}"/><path d="M0 20L6 0L0 4L-6 0Z" fill="none" stroke="${C.red}"/>${T(0, -22, 'N', { size: 11, weight: 700, anchor: 'middle', fill: C.red })}</g>
     <g transform="translate(40 4)"><rect width="${(scalePx.px / 2).toFixed(1)}" height="5" fill="${C.ink}"/><rect x="${(scalePx.px / 2).toFixed(1)}" width="${(scalePx.px / 2).toFixed(1)}" height="5" fill="#fff" stroke="${C.ink}" stroke-width=".8"/>${T(0, 18, '0', { size: 8.5, anchor: 'middle' })}${T(scalePx.px / 2, 18, scalePx.half, { size: 8.5, anchor: 'middle' })}${T(scalePx.px, 18, scalePx.label, { size: 8.5, anchor: 'middle' })}${T(scalePx.px / 2, -6, scalePx.walk, { size: 8.5, anchor: 'middle', italic: true })}</g></g>`;
@@ -656,9 +676,19 @@ function drawBack(city, D, P, FP, R, log) {
   for (const t of R.transit.filter(t => vis(t.ll))) {
     const [x, y] = P(t.ll); occ.add([x - 12, y - 12, 24, 24]);
     const lab = pinLabel(occ, mbox, x, y, (t.label || t.name), { size: 10.5, weight: 700, fill: t.type === 'metro' ? '#9b2457' : t.type === 'boat' ? '#2f6f8f' : C.ink, gap: 14, haloW: 3.6 });
-    tr += (ICON[t.type] || ICON.bus)(x, y, 1.4) + (lab || '');
+    tr += (ICON[t.type] || ICON.bus)(x, y, 1.4) + (t.n ? ICON.stand(x + 13, y - 12, 1.15, t.n) : '') + (lab || '');
   }
-  for (const s of R.services.filter(t => vis(t.ll))) { const [x, y] = P(s.ll); occ.add([x - 10, y - 10, 20, 20]); tr += ICON[s.type](x, y, 1.2); }
+  // small named places, services with names, toilets
+  for (const sp of (R.spots || []).filter(t => t.back !== false && vis(t.ll))) {
+    const [x, y] = P(sp.ll); occ.add([x - 9, y - 9, 18, 18], 'spot');
+    const nm = sp.backLabel || sp.label || sp.name;
+    const lab = pinLabel(occ, mbox, x, y, nm, { size: 9.6, fill: sp.kind === 'park' ? '#3f6a22' : sp.kind === 'ghat' ? '#2f5f78' : '#5a3a2a', italic: sp.kind === 'park', gap: 12, haloW: 3.4 }) || pinLabel(occ, mbox, x, y, nm, { size: 8.6, gap: 11, haloW: 3.2, force: true });
+    tr += ICON[sp.kind](x, y, 1.15) + (lab || '');
+  }
+  const tch = [];
+  for (const ll of (R.toilets || []).filter(vis)) { const p = P(ll); if (tch.length >= 8 || tch.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 70)) continue; if (occ.hit([p[0] - 9, p[1] - 8, 18, 16])) continue; tch.push(p); occ.add([p[0] - 9, p[1] - 8, 18, 16]); tr += ICON.toilet(p[0], p[1], 1.15); }
+  if (R.toilets && R.toilets.length) log.push(`  toilets on close-up: ${tch.length}`);
+  for (const s of R.services.filter(t => vis(t.ll))) { const [x, y] = P(s.ll); occ.add([x - 10, y - 10, 20, 20]); const lab = city.see && s.label !== '' ? pinLabel(occ, mbox, x, y, s.label || s.name, { size: 9, gap: 11, haloW: 3.2 }) : ''; tr += ICON[s.type](x, y, 1.2) + (lab || ''); }
   const atmPts = R.autoATM.filter(a => vis(a.c)).map(a => P(a.c)); const ch = [];
   for (const p of atmPts) { if (ch.length >= 6) break; if (ch.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 120)) continue; if (occ.hit([p[0] - 11, p[1] - 8, 22, 16])) continue; ch.push(p); occ.add([p[0] - 11, p[1] - 8, 22, 16]); tr += ICON.atm(p[0], p[1], 1.2); }
   // numbered food + shop markers (exact position, nudged only if overlapping)
@@ -679,6 +709,12 @@ function drawBack(city, D, P, FP, R, log) {
     marked.push([x, y]); occ.add([x - w / 2, y - w / 2, w, w]); return [x, y, x0, y0];
   };
   const outside = [];
+  const seeList = (city.see || []).map(e => { const hit = [...R.sights, ...(R.spots || []), ...R.transit].find(q => q.name === (e.ref || e.name)); return { ...e, ll: hit && hit.ll }; });
+  let sn = 0;
+  for (const e of seeList) { if (!e.ll || !vis(e.ll)) { e.n = null; continue; } e.n = ++sn; }
+  const sq = (n, x, y) => `<g><rect x="${(x - 9).toFixed(1)}" y="${(y - 9).toFixed(1)}" width="18" height="18" rx="3" fill="${C.red}" stroke="#fff" stroke-width="1.5"/>${T(x, y + 4, n, { size: 11, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}</g>`;
+  for (const e of seeList.filter(e => e.n)) { const [x, y, x0, y0] = place(e.ll, 20, 'see ' + e.n); marks += (Math.hypot(x - x0, y - y0) > 1 ? `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${C.red}" stroke-width="1.2"/>` : '') + sq(e.n, x, y); }
+  R.seeList = seeList;
   for (const f of R.food) { if (!vis(f.ll)) { outside.push(`${f.n}`); continue; } const [x, y, x0, y0] = place(f.ll, 21, f.n); marks += (Math.hypot(x - x0, y - y0) > 1 ? `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${C.food}" stroke-width="1.2"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="2" fill="${C.food}"/>` : '') + num(f.n, x, y, C.food); }
   for (const s of R.shops) { if (!vis(s.ll)) { outside.push(s.l); continue; } const [x, y, x0, y0] = place(s.ll, 20, s.l); marks += (Math.hypot(x - x0, y - y0) > 1 ? `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${C.shop}" stroke-width="1.2"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="2" fill="${C.shop}"/>` : '') + `<g><rect x="${(x - 10).toFixed(1)}" y="${(y - 10).toFixed(1)}" width="20" height="20" rx="3" fill="${C.shop}" stroke="#fff" stroke-width="1.6"/>${T(x, y + 4.5, s.l, { size: 12, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}</g>`; }
   if (outside.length) log.push(`  !! back: items outside close-up: ${outside.join(', ')}`);
@@ -746,6 +782,38 @@ function drawBack(city, D, P, FP, R, log) {
     ${leaf(1, 132, 27)}${T(142, 26, 'Veg', { size: 10, halo: false })}${leaf(0, 178, 27)}${T(188, 26, 'Non-veg', { size: 10, halo: false })}${sun(242, 27)}${T(252, 26, 'Day', { size: 10, halo: false })}${moon(282, 27)}${T(292, 26, 'Night', { size: 10, halo: false })}
     ${ICON.atm(352, 22)}${T(364, 26, 'ATM', { size: 10, halo: false })}</g>`;
   if (y + 44 > H - 70) log.push(`!! back panel overflows (${(y + 44).toFixed(0)} > ${H - 70}): shorten lists`);
+  // v2 left panel (Bangkok-hostel-map density): eat in two columns, a numbered "See" list with tickets and hours,
+  // shops, tips, a full key, help. Used when the city file has `see`.
+  function panelV2() {
+    const ex = [];
+    let y = 96;
+    const eat = food.map((f, i) => { const col = i < Math.ceil(food.length / 2) ? 0 : 1, row = col ? i - Math.ceil(food.length / 2) : i; const xx = 24 + col * 214, yy = y + 30 + row * 21; const nm = f.short || f.name; if (tw(nm, 10.4, { weight: 1 }) > 112) log.push(`  !! eat name too long for two columns: "${nm}" (add short)`);
+      return `${num(f.n, xx + 10, yy - 4, C.food)}${T(xx + 24, yy, nm, { size: 10.4, weight: 700, halo: false })}${T(xx + 156, yy, f.price, { size: 9.6, anchor: 'middle', halo: false, fill: '#8a4b12', weight: 700 })}${f.when.includes('d') ? sun(xx + 175, yy) : ''}${f.when.includes('n') ? moon(f.when.includes('d') ? xx + 186 : xx + 177, yy) : ''}${f.veg === true || f.veg === false ? leaf(f.veg, xx + 203, yy) : ''}`; }).join('');
+    ex.push(lp(y, 'Eat & drink', city.priceKey) + eat);
+    y += 30 + Math.ceil(food.length / 2) * 21 + 12;
+    const see = R.seeList || [];
+    ex.push(lp(y, city.seeTitle || 'See', city.seeSub || 'tickets per adult; checked online'));
+    see.forEach((e, i) => { const yy = y + 30 + i * 20; ex.push((e.n ? sq(e.n, 34, yy - 4) : `<rect x="25" y="${yy - 13}" width="18" height="18" rx="3" fill="none" stroke="${C.red}" stroke-width="1.2"/>${T(34, yy + 0.5, '›', { size: 12, anchor: 'middle', fill: C.red, halo: false, weight: 700 })}`) + T(52, yy, e.name, { size: 10.6, weight: 700, halo: false }) + T(52 + tw(e.name, 10.6, { weight: 1 }) + 8, yy, [e.price, e.hours, e.n ? '' : 'on the front'].filter(Boolean).join('  ·  '), { size: 9.4, italic: true, fill: '#5e4d40', halo: false })); if (tw(e.name, 10.6, { weight: 1 }) + 8 + tw([e.price, e.hours].filter(Boolean).join('  ·  '), 9.4) > 392) log.push(`  !! see line too long: ${e.name}`); });
+    y += 30 + see.length * 20 + 12;
+    if (shops.length) { ex.push(lp(y, city.shopTitle || 'Shop', city.shopSub || 'bargain with a smile; start at half')); shops.forEach((s, i) => { const xx = 24 + (i % 2) * 214, yy = y + 30 + Math.floor(i / 2) * 28; ex.push(`<rect x="${xx}" y="${yy - 13}" width="18" height="18" rx="3" fill="${C.shop}"/>${T(xx + 9, yy + 1, s.l, { size: 11, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}${T(xx + 24, yy - 2, s.name, { size: 10.6, weight: 700, halo: false })}${T(xx + 24, yy + 10, s.note, { size: 8.8, italic: true, fill: '#5e4d40', halo: false })}`); }); y += 30 + Math.ceil(shops.length / 2) * 28 + 6; }
+    const tips = city.tips.slice(0, 4);
+    ex.push(lp(y, city.tipsTitle || 'Tips', '')); tips.forEach((t, i) => { const yy = y + 28 + i * 17; ex.push(`<circle cx="28" cy="${yy - 4}" r="2.4" fill="${C.red}"/>${T(38, yy, t, { size: 10, halo: false })}`); });
+    y += 28 + tips.length * 17 + 4;
+    const good = (city.good || []).slice(0, 3);
+    if (good.length) { ex.push(lp(y + 4, 'Good to know', '') + good.map((t, i) => T(24, y + 30 + i * 15, t, { size: 9.6, halo: false })).join('')); y += 30 + good.length * 15 + 6; }
+    const keys = [['food', 'Eat', 1], ['see', 'See'], ['shop', 'Shop'], ['veg', 'Veg'], ['nonveg', 'Non-veg'], ['day', 'Day'], ['night', 'Night'], ['atm', 'ATM'], ['pharmacy', 'Pharmacy'], ['toilet', 'Toilet'], ['police', 'Police'], ...[...new Set(R.transit.map(t => t.type))].map(k => [k, { metro: 'Metro', bus: 'Bus stand', rail: 'Railway', boat: 'Boats', ropeway: 'Ropeway' }[k]]), ['stand', 'Stop in the fares table'], ...[...new Set((R.spots || []).map(s => s.kind))].filter(k => !['toilet', 'water'].includes(k)).map(k => [k, SPOT_NAME[k]])];
+    const kd = (k, x, yy) => k === 'food' ? num(1, x, yy, C.food) : k === 'see' ? sq(1, x, yy) : k === 'shop' ? `<rect x="${x - 9}" y="${yy - 9}" width="18" height="18" rx="3" fill="${C.shop}"/>${T(x, yy + 4, 'A', { size: 11, anchor: 'middle', weight: 700, fill: '#fff', font: SANS, halo: false })}` : k === 'veg' ? leaf(1, x, yy + 5) : k === 'nonveg' ? leaf(0, x, yy + 5) : k === 'day' ? sun(x, yy + 4) : k === 'night' ? moon(x, yy + 4) : k === 'stand' ? ICON.stand(x, yy, 1, 1) : ICON[k](x, yy, 1);
+    let kx = 0, ky = 0; const kitems = [];
+    for (const [k, t] of keys) { const w = 26 + tw(t, 9.6); if (kx + w > 404) { kx = 0; ky += 22; } kitems.push(`${kd(k, 34 + kx, y + 20 + ky)}${T(46 + kx, y + 24 + ky, t, { size: 9.6, halo: false })}`); kx += w + 8; }
+    const kh = ky + 40;
+    ex.push(`<rect x="22" y="${y}" width="426" height="${kh}" rx="4" fill="${C.paper}" fill-opacity=".96" stroke="${C.ink}"/>${kitems.join('')}`);
+    y += kh + 10;
+    if (y > H - 70) log.push(`!! back panel overflows (${y.toFixed(0)} > ${H - 70}): shorten lists`);
+    return `<rect width="${PX}" height="${H}" fill="${C.paper2}"/><path d="M${PX} 0V${H}" stroke="${C.red}" stroke-width="2"/>
+    ${T(24, 40, city.back.title, { size: city.back.title.length > 22 ? 23 : 27, weight: 700, fill: C.red, halo: false })}${T(24, 60, city.back.sub, { size: 10.5, italic: true, halo: false })}
+    ${ex.join('')}
+    <g transform="translate(24 ${H - 64})"><rect width="422" height="52" rx="4" fill="#fff6ef" stroke="#c0392b" stroke-width="1.2"/>${T(12, 22, 'Help', { size: 14, weight: 700, fill: '#c0392b', halo: false })}${T(62, 22, city.help, { size: 10.5, weight: 700, halo: false })}${T(12, 40, city.helpNote || '', { size: 9.5, italic: true, halo: false })}</g>`;
+  }
   const panel = `<rect width="${PX}" height="${H}" fill="${C.paper2}"/><path d="M${PX} 0V${H}" stroke="${C.red}" stroke-width="2"/>
     ${T(24, 40, city.back.title, { size: city.back.title.length > 22 ? 23 : 27, weight: 700, fill: C.red, halo: false })}${T(24, 60, city.back.sub, { size: 10.5, italic: true, halo: false })}
     ${lp(96, 'Eat & drink', city.priceKey)}${foodRows}
@@ -764,7 +832,7 @@ function drawBack(city, D, P, FP, R, log) {
     ${baseSVG(L, 2.4)}
     ${waterSvg}${st.out}${areaSvg}${dood}${sightSvg}${tr}${marks}${arrows}${scale}${card}
   </g>
-  ${panel}
+  ${city.see ? panelV2() : panel}
   ${T(W - 8, 12, `${city.status || 'Draft for checking'} · Map data © OpenStreetMap contributors, Overture Maps`, { size: 8.5, italic: true, anchor: 'end', fill: '#6d5c4d' })}
 </svg>`;
 }
