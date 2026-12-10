@@ -543,6 +543,33 @@ await test("ask form sends, thanks, clears; shows an error when sending fails", 
   assert(cleared === "" && kept === "Pai", "form did not clear on success or kept on failure");
   assert(/hi@example\.com/.test(contact), "contact email not shown");
 });
+await test("Google Analytics: off by default; with an ID it loads and gets page view, download and vote events", async () => {
+  const id = Object.keys((() => { const x = { window: {} }; vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), x); return x.window.LOOKABOUT_PICTURES; })())[0];
+  let r = await open(`maps/${id}/`);
+  const offGtag = await r.page.evaluate(() => typeof window.gtag + " " + !!document.querySelector('script[src*="googletagmanager"]'));
+  await r.close();
+  assert(offGtag === "undefined false", `with no ID: ${offGtag}`);
+  let loaded = "";
+  r = await open(`maps/${id}/`, { route: async p => {
+    await withConfig({ gaMeasurementId: "G-TEST123" })(p);
+    await p.route("https://www.googletagmanager.com/**", req => { loaded = req.request().url(); return req.fulfill({ contentType: "text/javascript", body: "" }); });
+  } });
+  const { page, close } = r;
+  // keep the page here: the clicks should be counted, not open files
+  await page.evaluate(() => document.addEventListener("click", e => { if (e.target.closest("a[data-dl]")) e.preventDefault(); }, true));
+  await page.click('[data-dl="a3"]');
+  await page.click('.picopen');
+  await page.click('[data-vote="picture"]');
+  const events = await page.evaluate(() => window.dataLayer.map(a => Array.from(a)).filter(a => a[0] !== "js").map(a => [a[0], a[1], a[2] || {}]));
+  const saved = await page.evaluate(k => localStorage.getItem(k), `lookabout-vote-${id}`);
+  await close();
+  assert(/[?&]id=G-TEST123/.test(loaded), `gtag.js not loaded: ${loaded}`);
+  const has = (n, f) => events.some(e => e[0] === "event" && e[1] === n && Object.entries(f).every(([k, v]) => e[2][k] === v));
+  assert(events.some(e => e[0] === "config" && e[1] === "G-TEST123"), "no config call (page view)");
+  assert(has("map_download", { city: id, file: "a3" }), `no map_download: ${JSON.stringify(events)}`);
+  assert(has("picture_open", { city: id }) && !has("map_download", { file: "picture-open" }), "opening the picture counted as a download");
+  assert(has("style_vote", { city: id, choice: "picture" }) && saved === "picture", `vote: ${JSON.stringify(events)}, saved ${saved}`);
+});
 await test("the old about page sends people to how it works", async () => {
   const { page, close } = await open("about.html");
   await page.waitForURL(u => u.pathname.endsWith("how.html"));

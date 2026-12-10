@@ -8,10 +8,14 @@
  *   link-preview pictures of each city page. The GitHub workflow can pass it instead (repository variable SITE_URL).
  * goatcounterCode: your GoatCounter site code (from https://www.goatcounter.com) to count
  *   page views and downloads without cookies. Empty = no analytics.
+ * gaMeasurementId: your Google Analytics 4 measurement ID, like "G-ABC123XYZ" (Admin > Data streams > your web stream).
+ *   Counts page views plus these events: map_download (city, file), picture_open, style_vote (city, choice),
+ *   search_miss (search_term) and ask_city (city). Google Analytics sets cookies. Empty = off.
  */
 window.LOOKABOUT_CONFIG = {
   formEndpoint: "",
   contactEmail: "",
   goatcounterCode: "",
+  gaMeasurementId: "",
   siteUrl: ""
 };

@@ -72,7 +72,7 @@ Some cities also have a hand-painted "picture map" (section "The picture map" on
 Names are written by `assets/js/picture.js` in Patrick Hand (`assets/fonts/`, SIL Open Font License), never painted by AI.
 Downloads (`download-<id>-picture-a3`, `download-<id>-picture-jpg`, and `download-<id>-picture-open` for opening it
 full size) and the "Which do you like?" vote (`vote-<id>-paper` / `vote-<id>-picture`) are counted in GoatCounter once
-`goatcounterCode` is set. Nothing is counted until then. A vote is remembered in the browser only once it was really
+`goatcounterCode` is set (and in Google Analytics once `gaMeasurementId` is set). Nothing is counted until then. A vote is remembered in the browser only once it was really
 counted, so votes made while counting is off can still be counted later.
 
 ## Run it locally
@@ -101,3 +101,8 @@ If the repository is renamed, update `REPO` in `404.html`.
 - `contactEmail`: shown in the footer for reporting mistakes. Empty hides it.
 - `siteUrl`: the site's address, used by the build for link-preview pictures (or set `SITE_URL` when building).
 - `goatcounterCode`: counts page views and map downloads with GoatCounter, without cookies. Empty means no analytics.
+- `gaMeasurementId`: a Google Analytics 4 measurement ID (`G-…`). Counts page views and these events: `map_download`
+  (`city`, `file`: a3, a4, picture-a3, picture-jpg), `picture_open` (opening the painted map full size, not a download),
+  `style_vote` (`city`, `choice`), `search_miss` (`search_term`) and `ask_city` (`city`). Mark `map_download` as a key
+  event in GA. GA's own "Enhanced measurement" also logs a `file_download` for PDF clicks; use `map_download` as the count.
+  Empty means off. Both can be on at once.

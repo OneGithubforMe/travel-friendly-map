@@ -12,8 +12,15 @@
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-  /** Counts an event in GoatCounter. Returns true only when it was really sent (analytics on and its script loaded). */
-  const track = name => { try { if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: name, title: name, event: true }); return true; } } catch (e) { /* analytics is optional */ } return false; };
+  /** Counts an event in GoatCounter (as `name`) and in Google Analytics (as `gaEvent` with `params`).
+   * Returns true only when it was really sent to at least one of them (analytics on and its script set up). */
+  const track = (name, gaEvent, params) => {
+    let sent = false;
+    try { if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: name, title: name, event: true }); sent = true; } } catch (e) { /* analytics is optional */ }
+    // gtag queues events until Google's script has loaded, so a queued event still counts as sent
+    try { if (gaEvent && typeof window.gtag === "function") { window.gtag("event", gaEvent, params || {}); sent = true; } } catch (e) { /* analytics is optional */ }
+    return sent;
+  };
   const page = document.body.dataset.page;
 
   const ready = c => c.status === "ready";
@@ -85,6 +92,16 @@
       s.async = true; s.src = "https://gc.zgo.at/count.js";
       s.dataset.goatcounter = `https://${CFG.goatcounterCode}.goatcounter.com/count`;
       document.head.appendChild(s);
+    }
+    const gaId = String(CFG.gaMeasurementId || "").trim().toUpperCase();
+    if (/^G-[A-Z0-9]+$/.test(gaId)) {
+      const s = document.createElement("script");
+      s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", gaId);
     }
   }
 
@@ -163,7 +180,7 @@
       if (hits.length > 1) { location.href = `maps.html?q=${encodeURIComponent(v)}`; return; }
       const close = suggest(v);
       if (close.length) { msg.innerHTML = didYouMean(close); return; }
-      track("search-miss");
+      track("search-miss", "search_miss", { search_term: v.slice(0, 100) });
       msg.innerHTML = `No map for "${esc(v)}" yet. <a class="tlink" href="how.html#ask">Ask for it</a> and we'll draw the most-asked first.`;
     });
   }
@@ -399,7 +416,7 @@ ${eat.length ? `<section class="band"><div class="wrap">
     window.addEventListener("resize", () => setZoom(z, 0, 0));
 
     // downloads and share
-    $$("[data-dl]", root).forEach(a => a.addEventListener("click", () => track(`download-${c.id}-${a.dataset.dl}`)));
+    $$("[data-dl]", root).forEach(a => a.addEventListener("click", () => track(`download-${c.id}-${a.dataset.dl}`, a.dataset.dl === "picture-open" ? "picture_open" : "map_download", { city: c.id, file: a.dataset.dl })));
     if (pic) {
       window.LookaboutPicture.watch($("#picBox"), { labels: pic });
       // the city's own page has <base href> at the site root, so a plain #picture link would leave the page
@@ -412,7 +429,7 @@ ${eat.length ? `<section class="band"><div class="wrap">
       $$("[data-vote]", root).forEach(b => b.addEventListener("click", () => {
         // remembered only once it was really counted: with analytics off, or before its script has
         // loaded, the vote is shown but not saved, so a later visit can still count it
-        if (store(voteKey) || track(`vote-${c.id}-${b.dataset.vote}`)) store(voteKey, b.dataset.vote);
+        if (store(voteKey) || track(`vote-${c.id}-${b.dataset.vote}`, "style_vote", { city: c.id, choice: b.dataset.vote })) store(voteKey, b.dataset.vote);
         showVote(b.dataset.vote);
       }));
     }
@@ -442,7 +459,7 @@ ${eat.length ? `<section class="band"><div class="wrap">
       const data = { type: "ask-city", city: form.city.value.trim(), email: form.email.value.trim() };
       if (!data.city) { msg.textContent = "Which city?"; return; }
       if (form.website && form.website.value) { msg.textContent = `Thanks! ${data.city} is on the list.`; return; } // bots fill the hidden field
-      if (await sendForm(data, msg, `Thanks! ${data.city} is on the list.`)) { form.reset(); track("ask-city"); }
+      if (await sendForm(data, msg, `Thanks! ${data.city} is on the list.`)) { form.reset(); track("ask-city", "ask_city", { city: data.city.slice(0, 100) }); }
     });
   }
 
