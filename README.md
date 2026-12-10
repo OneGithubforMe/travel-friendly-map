@@ -57,16 +57,23 @@ The maps carry the credit "Map data © OpenStreetMap contributors, Overture Maps
 
 Some cities also have a hand-painted "picture map" (section "The picture map" on the city page).
 
-1. Paint it with no text in it, at 4:3, using the city's front map as the layout (the middle 4:3 of `front.svg`,
-   main roads only) and `maps/varanasi/picture.jpg` (or `tools/picture/style-ref.jpg`) as the style. Save it as
-   `maps/<id>/picture.jpg`, about 1600 x 1200.
+1. Paint it with no text in it, at 4:3, using the city's front map as the layout and `maps/varanasi/picture.jpg`
+   (or `tools/picture/style-ref.jpg`) as the style. `node tools/picture/layout-ref.mjs <id>` makes the layout
+   reference, `tools/picture/refs/<id>.jpg`: the middle 4:3 of `front.svg` with only main roads, water, green areas
+   and the big landmark icons (Jaipur's hand-drawn map is skipped). Save the painting as `maps/<id>/picture.jpg`,
+   exactly 4:3 (about 1600 x 1200; the tests check the shape, since names are placed in % of the picture).
+   Check that each painted landmark sits on its real spot: names go where the place really is, not where it was painted.
 2. `node tools/mapgen/mapgen.mjs <id>` writes the names and their real spots to `tools/mapgen/out/<id>/picture.json`.
 3. `node tools/picture/make-labels.mjs` writes `assets/js/pictures.js`. A city shows the section only when it is listed there.
+   A city whose `picture.json` isn't on this computer keeps its current names. To move a name that sits on a painted
+   landmark, add it to `moves` in that script ({ x, y, rot } in % of the picture).
 4. `npm run build` makes `maps/<id>/<id>-picture.jpg` and `<id>-picture-a3.pdf` with the names written on.
 
 Names are written by `assets/js/picture.js` in Patrick Hand (`assets/fonts/`, SIL Open Font License), never painted by AI.
-Downloads (`download-<id>-picture-a3`, `download-<id>-picture-jpg`) and the "Which do you like?" vote
-(`vote-<id>-paper` / `vote-<id>-picture`) are counted in GoatCounter once `goatcounterCode` is set.
+Downloads (`download-<id>-picture-a3`, `download-<id>-picture-jpg`, and `download-<id>-picture-open` for opening it
+full size) and the "Which do you like?" vote (`vote-<id>-paper` / `vote-<id>-picture`) are counted in GoatCounter once
+`goatcounterCode` is set. Nothing is counted until then. A vote is remembered in the browser only once it was really
+counted, so votes made while counting is off can still be counted later.
 
 ## Run it locally
 

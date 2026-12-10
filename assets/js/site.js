@@ -12,7 +12,8 @@
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-  const track = name => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) { /* analytics is optional */ } };
+  /** Counts an event in GoatCounter. Returns true only when it was really sent (analytics on and its script loaded). */
+  const track = name => { try { if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: name, title: name, event: true }); return true; } } catch (e) { /* analytics is optional */ } return false; };
   const page = document.body.dataset.page;
 
   const ready = c => c.status === "ready";
@@ -29,8 +30,9 @@
   const PICTURES = window.LOOKABOUT_PICTURES || {};
   const picVer = c => (BUILDS[c.id] || {}).pic ? `?v=${BUILDS[c.id].pic}` : "";
   const picture = c => `maps/${c.id}/picture.jpg${picVer(c)}`;
-  /** The picture with its names written on, made by tools/make-pictures.mjs: a JPG and an A3 poster PDF. */
-  const picFile = (c, ext) => `maps/${c.id}/${c.id}-picture${ext === "pdf" ? "-a3.pdf" : ".jpg"}${picVer(c)}`;
+  /** The picture with its names written on, made by tools/make-pictures.mjs: a JPG and an A3 poster PDF.
+   *  Their version (picDl) changes when the painting, the names or the way names are drawn change. */
+  const picFile = (c, ext) => { const b = BUILDS[c.id] || {}, v = b.picDl || b.pic; return `maps/${c.id}/${c.id}-picture${ext === "pdf" ? "-a3.pdf" : ".jpg"}${v ? `?v=${v}` : ""}`; };
   // ready maps have their own page (made by tools/make-pages.mjs) so shared links get a proper preview
   const cityUrl = c => ready(c) ? `maps/${encodeURIComponent(c.id)}/${location.protocol === "file:" ? "index.html" : ""}` : `city.html?c=${encodeURIComponent(c.id)}`; // a file opened from disk has no folder index
   const initials = name => name.replace(/\(.*?\)/g, "").trim().slice(0, 3).toUpperCase();
@@ -302,8 +304,8 @@ ${pic ? `<hr class="rule">
   <div class="head"><div><p class="caps">Same city, painted</p><h2 id="picH">The picture map</h2></div><p class="small it" style="max-width:48ch">A hand-painted map of the whole area: where things are and what's worth seeing. Every name on it is written by us at its real spot.</p></div>
   <div class="citygrid">
     <figure class="poster">
-      <div class="pic" id="picBox"><img src="${esc(picture(c))}" alt="Hand-painted picture map of ${esc(c.name)}, with ${pic.filter(l => l.k !== "w").map(l => esc(l.t)).join(", ")}" width="1600" height="1200" loading="lazy"></div>
-      <figcaption class="small it">Painted with AI from our real street map, names added by us. <a class="tlink" href="${esc(picFile(c, "jpg"))}" target="_blank" rel="noopener">Open it full size</a></figcaption>
+      <div class="pic" id="picBox"><a href="${esc(picFile(c, "jpg"))}" target="_blank" rel="noopener" data-dl="picture-open" class="picopen"><img src="${esc(picture(c))}" alt="Hand-painted picture map of ${esc(c.name)}, with ${pic.filter(l => l.k !== "w").map(l => esc(l.t)).join(", ")}" width="1600" height="1200" loading="lazy"></a></div>
+      <figcaption class="small it">Painted with AI from our real street map, names added by us. <a class="tlink" href="${esc(picFile(c, "jpg"))}" target="_blank" rel="noopener" data-dl="picture-open">Open it full size</a></figcaption>
     </figure>
     <aside class="side">
       <div class="box red"><h3>Free picture map</h3><p class="small" style="margin:6px 0 14px">For your wall, your phone, or to plan the day.</p>
@@ -408,8 +410,9 @@ ${eat.length ? `<section class="band"><div class="wrap">
       const showVote = v => { $$("[data-vote]", root).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.vote === v))); if (v) $("#voteMsg").textContent = "Thanks! Noted."; };
       showVote(store(voteKey));
       $$("[data-vote]", root).forEach(b => b.addEventListener("click", () => {
-        if (!store(voteKey)) track(`vote-${c.id}-${b.dataset.vote}`);
-        store(voteKey, b.dataset.vote);
+        // remembered only once it was really counted: with analytics off, or before its script has
+        // loaded, the vote is shown but not saved, so a later visit can still count it
+        if (store(voteKey) || track(`vote-${c.id}-${b.dataset.vote}`)) store(voteKey, b.dataset.vote);
         showVote(b.dataset.vote);
       }));
     }

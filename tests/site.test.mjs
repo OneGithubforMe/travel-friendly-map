@@ -315,7 +315,7 @@ await test("picture map: painted cities show it with names inside the picture an
     const { page, errors, close } = await open(`maps/${c.id}/`);
     const has = await page.$("#picture");
     if (!painted.includes(c.id)) { await close(); assert(!has, `${c.id}: shows a picture map it doesn't have`); continue; }
-    await page.waitForSelector("#picBox .plab");
+    await page.waitForSelector("#picBox .plab", { state: "attached" });
     const r = await page.$eval("#picBox", box => {
       const b = box.getBoundingClientRect();
       const labs = Array.from(box.querySelectorAll(".plab")).map(l => l.getBoundingClientRect());
@@ -328,7 +328,7 @@ await test("picture map: painted cities show it with names inside the picture an
     const url = page.url(), top = await page.$eval("#picture", el => el.getBoundingClientRect().top);
     await close();
     assert(r.n === pctx.window.LOOKABOUT_PICTURES[c.id].length && !r.out, `${c.id}: ${r.n} names, ${r.out} outside the picture`);
-    assert(links.length === 2 && ok.every(Boolean), `${c.id}: picture downloads ${links}`);
+    assert(links.length === 4 && ok.every(Boolean), `${c.id}: picture downloads and full-size links ${links}`);
     assert(url.includes(`/maps/${c.id}/`) && Math.abs(top) < 120, `${c.id}: the "New: picture map" tag should scroll to it (url ${url}, top ${top})`);
     assert(!errors.length, `${c.id}: ${errors.join("; ")}`);
   }
@@ -336,9 +336,9 @@ await test("picture map: painted cities show it with names inside the picture an
 await test("picture map names don't sit on each other or on another place's dot, on a phone or a desktop", async () => {
   const pctx = { window: {} };
   vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), pctx);
-  for (const id of Object.keys(pctx.window.LOOKABOUT_PICTURES)) for (const w of [360, 1280]) {
+  for (const id of Object.keys(pctx.window.LOOKABOUT_PICTURES)) for (const w of [320, 360, 768, 1280]) {
     const { page, close } = await open(`maps/${id}/`, { viewport: { width: w, height: 900 } });
-    await page.waitForSelector("#picBox .plab");
+    await page.waitForSelector("#picBox .plab", { state: "attached" });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const bad = await page.$eval("#picBox", box => {
@@ -352,6 +352,22 @@ await test("picture map names don't sit on each other or on another place's dot,
     });
     await close();
     assert(!bad.length, `${id} at ${w}px: ${bad.join("; ")}`);
+  }
+});
+await test("picture map water names stay whole inside the picture on a small phone", async () => {
+  const pctx = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), pctx);
+  for (const id of Object.keys(pctx.window.LOOKABOUT_PICTURES)) {
+    const { page, close } = await open(`maps/${id}/`, { viewport: { width: 320, height: 800 } });
+    await page.waitForSelector("#picBox .plab", { state: "attached" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const out = await page.$eval("#picBox", box => {
+      const b = box.getBoundingClientRect(), inner = { left: b.left + box.clientLeft, top: b.top + box.clientTop, right: b.left + box.clientLeft + box.clientWidth, bottom: b.top + box.clientTop + box.clientHeight };
+      return Array.from(box.querySelectorAll(".plab")).filter(l => { const r = l.getBoundingClientRect(); return r.left < inner.left - 1 || r.right > inner.right + 1 || r.top < inner.top - 1 || r.bottom > inner.bottom + 1; }).map(l => l.textContent);
+    });
+    await close();
+    assert(!out.length, `${id}: cut off at 320px: ${out.join(", ")}`);
   }
 });
 await test("picture map vote: counted once per city, and remembered on the next visit", async () => {
@@ -368,6 +384,26 @@ await test("picture map vote: counted once per city, and remembered on the next 
   await close();
   assert(counted.length === 1 && counted[0] === `vote-${id}-picture`, `counted ${counted}`);
   assert(pressed === "true" && /Thanks/.test(msg), `after reload: pressed ${pressed}, "${msg}"`);
+});
+await test("picture map vote made while counting is off is not remembered, so it can be counted later", async () => {
+  const id = Object.keys((() => { const x = { window: {} }; vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), x); return x.window.LOOKABOUT_PICTURES; })())[0];
+  const { page, close } = await open(`maps/${id}/`);
+  await page.click('[data-vote="picture"]');
+  const shown = await page.$eval('[data-vote="picture"]', b => b.getAttribute("aria-pressed"));
+  const saved = await page.evaluate(k => localStorage.getItem(k), `lookabout-vote-${id}`);
+  await close();
+  assert(shown === "true" && saved === null, `pressed ${shown}, saved ${saved}`);
+});
+await test("picture map names wait for the painting, and stay hidden if it doesn't load", async () => {
+  const id = Object.keys((() => { const x = { window: {} }; vm.runInNewContext(readFileSync(path.join(root, "assets/js/pictures.js"), "utf8"), x); return x.window.LOOKABOUT_PICTURES; })())[0];
+  const seen = async page => { await page.$eval("#picture", e => e.scrollIntoView()); await page.waitForTimeout(600); return page.$eval("#picBox .plabels", l => getComputedStyle(l).visibility); };
+  let { page, close } = await open(`maps/${id}/`, { allow404: true, route: p => p.route("**/picture.jpg*", r => r.fulfill({ status: 404, body: "" })) });
+  const failed = await seen(page);
+  await close();
+  ({ page, close } = await open(`maps/${id}/`));
+  const loaded = await seen(page);
+  await close();
+  assert(failed === "hidden" && loaded === "visible", `names when the painting fails: ${failed}, when it loads: ${loaded}`);
 });
 await test("the check tag says how far a city's facts were checked", async () => {
   const want = c => c.checked === "draft" ? /^Draft/ : /^online /.test(c.checked) ? /^Checked online, [A-Z][a-z]{2} \d{4}$/ : /^Checked [A-Z][a-z]{2} \d{4}$/;
